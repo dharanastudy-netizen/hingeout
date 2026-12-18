@@ -6,22 +6,17 @@ import { JobCard } from "@/components/JobCard";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getSortedJobs, isJobExpired } from "@/data/jobs";
+import { isJobExpired } from "@/data/jobs";
+import { getAuthenticatedUser } from "@/lib/admin-auth";
 import {
-  JOB_CATEGORIES,
   getCategoryBySlug,
-  getCategorySlug,
   getJobCategory,
 } from "@/lib/jobs-meta";
+import { getAllJobsFromStore } from "@/lib/jobs-store";
+import { sanitizeJobForUser } from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return JOB_CATEGORIES.map((category) => ({
-    slug: getCategorySlug(category.name),
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -57,9 +52,14 @@ export default async function CategoryPage({
   const category = getCategoryBySlug(slug);
   if (!category) notFound();
 
-  const matchingJobs = getSortedJobs().filter(
-    (job) => getJobCategory(job) === category.name,
-  );
+  const [rawJobs, user] = await Promise.all([
+    getAllJobsFromStore(),
+    getAuthenticatedUser(),
+  ]);
+
+  const matchingJobs = rawJobs
+    .filter((job) => getJobCategory(job) === category.name)
+    .map((job) => sanitizeJobForUser(job, user));
   const activeCount = matchingJobs.filter((job) => !isJobExpired(job)).length;
 
   return (

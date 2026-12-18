@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AccountWorkspace } from "@/components/AccountWorkspace";
+import { isAdminEmail } from "@/lib/admin-auth";
 import { getCurrentUserSession, toPublicUserProfile } from "@/lib/auth";
-import { findUserByIdFromMongo } from "@/lib/mongodb";
+import { getAllJobsFromStore } from "@/lib/jobs-store";
+import { findUserByIdFromMongo, listPaymentsForUser } from "@/lib/mongodb";
+import { sanitizeJobForUser } from "@/lib/pro";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "My Account",
   description:
-    "Manage your saved jobs, application tracker, and field alert preferences on HingeOut.",
+    "Manage your saved jobs, application tracker, HingedOut Pro status, and Telegram alerts.",
   robots: {
     index: false,
     follow: false,
@@ -25,10 +30,27 @@ export default async function AccountPage() {
     redirect("/login?next=/account");
   }
 
+  const [rawJobs, recentPayments] = await Promise.all([
+    getAllJobsFromStore(),
+    listPaymentsForUser(
+      lookup.user.mongoId || lookup.user.id,
+      lookup.user.email,
+    ),
+  ]);
+
+  const availableJobs = rawJobs.map((job) =>
+    sanitizeJobForUser(job, lookup.user),
+  );
+
   return (
     <div className="bg-[#F8FAFC] py-10 sm:py-14">
       <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <AccountWorkspace initialUser={toPublicUserProfile(lookup.user)} />
+        <AccountWorkspace
+          initialUser={toPublicUserProfile(lookup.user)}
+          availableJobs={availableJobs}
+          recentPayments={recentPayments}
+          isAdmin={isAdminEmail(lookup.user.email)}
+        />
       </section>
     </div>
   );

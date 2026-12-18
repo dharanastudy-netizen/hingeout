@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { getJobBySlug } from "@/data/jobs";
 import { createRateLimiter, getClientIp, sanitizeField } from "@/lib/api-utils";
 import { getJobCategory } from "@/lib/jobs-meta";
+import { getJobByIdOrSlugFromStore } from "@/lib/jobs-store";
 import {
   isMongoConfigured,
   saveNewsletterSubscriberToMongo,
@@ -90,7 +90,9 @@ export async function POST(request: NextRequest) {
     : "both";
 
   const requestedSlug = sanitizeField(body.sourceJobSlug, 160);
-  const matchedJob = requestedSlug ? getJobBySlug(requestedSlug) : undefined;
+  const matchedJob = requestedSlug
+    ? await getJobByIdOrSlugFromStore(requestedSlug)
+    : null;
 
   const sourceJobSlug = matchedJob?.slug ?? "";
   const sourceJobTitle = matchedJob?.title ?? "";

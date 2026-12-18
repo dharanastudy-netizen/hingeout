@@ -17,10 +17,11 @@ import { Select } from "@/components/ui/Select";
 import type { Job, JobType, WorkMode } from "@/data/jobs";
 import { isJobExpired } from "@/data/jobs";
 import { JOB_CATEGORIES, getJobCategory } from "@/lib/jobs-meta";
+import type { ClientSafeJob } from "@/lib/pro";
 import { useSavedJobs } from "@/lib/saved-jobs";
 
 export interface JobsExplorerProps {
-  initialJobs: Job[];
+  initialJobs: Array<Job | ClientSafeJob>;
 }
 
 type SortOption = "open-first" | "newest" | "company";

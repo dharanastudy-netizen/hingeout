@@ -1,4 +1,11 @@
-import { type Collection, type Db, MongoClient } from "mongodb";
+import {
+  type Collection,
+  type Db,
+  MongoClient,
+  ObjectId,
+  type WithId,
+} from "mongodb";
+import type { Job } from "@/data/jobs";
 import type { TrackingEventRecord } from "@/lib/analytics";
 import type {
   ApplicationStatus,
@@ -9,6 +16,31 @@ import type {
   NewsletterFieldKey,
   NewsletterRolePreference,
 } from "@/lib/newsletter";
+import { PRO_PLANS, type ProPlanId } from "@/lib/pro";
+
+export type PaymentStatus = "pending" | "approved" | "rejected";
+
+export interface MongoPaymentRecord {
+  id?: string;
+  userId: string; // Stored as MongoDB _id hex string
+  userUuid?: string;
+  userEmail: string;
+  planId: ProPlanId;
+  amount: 99 | 249;
+  utr: string;
+  status: PaymentStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MongoJobDocument extends Omit<Job, "id"> {
+  isPremium: boolean;
+  hrContact?: string;
+  eligibleBatches: string[];
+  telegramBroadcasted: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface MongoEarlyAccessRecord {
   fullName: string;
@@ -101,7 +133,22 @@ async function ensureIndexes(db: Db): Promise<void> {
         .createIndexes([
           { key: { email: 1 }, unique: true },
           { key: { id: 1 }, unique: true },
+          { key: { telegramChatId: 1 } },
           { key: { updatedAt: -1 } },
+        ]),
+      db
+        .collection("jobs")
+        .createIndexes([
+          { key: { slug: 1 }, unique: true },
+          { key: { postedAt: -1 } },
+          { key: { isPremium: 1, telegramBroadcasted: 1 } },
+        ]),
+      db
+        .collection("payments")
+        .createIndexes([
+          { key: { utr: 1 }, unique: true },
+          { key: { status: 1, createdAt: -1 } },
+          { key: { userId: 1, createdAt: -1 } },
         ]),
     ])
       .then(() => undefined)
@@ -364,6 +411,17 @@ export async function getNewsletterSubscribersFromMongo(
   }
 }
 
+function normalizeMongoUser(doc: WithId<StoredUserRecord>): StoredUserRecord {
+  const { _id, ...rest } = doc;
+  return {
+    ...rest,
+    mongoId: _id.toString(),
+    isPro: Boolean(rest.isPro),
+    proExpiresAt: rest.proExpiresAt ?? null,
+    telegramChatId: rest.telegramChatId ?? null,
+  };
+}
+
 export async function findUserByEmailFromMongo(
   email: string,
 ): Promise<{ ok: boolean; user: StoredUserRecord | null }> {
@@ -371,10 +429,8 @@ export async function findUserByEmailFromMongo(
     const db = await getMongoDb();
     if (!db) return { ok: false, user: null };
 
-    const user = await db
-      .collection<StoredUserRecord>("users")
-      .findOne({ email }, { projection: { _id: 0 } });
-    return { ok: true, user: user ?? null };
+    const doc = await db.collection<StoredUserRecord>("users").findOne({ email });
+    return { ok: true, user: doc ? normalizeMongoUser(doc) : null };
   } catch (error) {
     console.error("[mongodb] Failed to find user by email:", error);
     return { ok: false, user: null };
@@ -388,10 +444,8 @@ export async function findUserByIdFromMongo(
     const db = await getMongoDb();
     if (!db) return { ok: false, user: null };
 
-    const user = await db
-      .collection<StoredUserRecord>("users")
-      .findOne({ id }, { projection: { _id: 0 } });
-    return { ok: true, user: user ?? null };
+    const doc = await db.collection<StoredUserRecord>("users").findOne({ id });
+    return { ok: true, user: doc ? normalizeMongoUser(doc) : null };
   } catch (error) {
     console.error("[mongodb] Failed to find user by id:", error);
     return { ok: false, user: null };
@@ -400,13 +454,15 @@ export async function findUserByIdFromMongo(
 
 export async function createUserInMongo(
   record: StoredUserRecord,
-): Promise<{ ok: boolean; duplicate?: boolean }> {
+): Promise<{ ok: boolean; duplicate?: boolean; mongoId?: string }> {
   try {
     const db = await getMongoDb();
     if (!db) return { ok: false };
 
-    await db.collection<StoredUserRecord>("users").insertOne({ ...record });
-    return { ok: true };
+    const res = await db
+      .collection<StoredUserRecord>("users")
+      .insertOne({ ...record });
+    return { ok: true, mongoId: res.insertedId.toString() };
   } catch (error: unknown) {
     const code =
       typeof error === "object" && error !== null && "code" in error
@@ -430,12 +486,10 @@ export async function mergeSavedSlugsInMongo(
     if (!db) return null;
 
     const col = db.collection<StoredUserRecord>("users");
-    const existing = await col.findOne(
-      { id: userId },
-      { projection: { _id: 0 } },
-    );
-    if (!existing) return null;
+    const doc = await col.findOne({ id: userId });
+    if (!doc) return null;
 
+    const existing = normalizeMongoUser(doc);
     if (slugs.length === 0) return existing;
 
     const existingMap = new Map(
@@ -502,10 +556,10 @@ export async function updateUserProfileInMongo(
           updatedAt: nowIso,
         },
       },
-      { returnDocument: "after", projection: { _id: 0 } },
+      { returnDocument: "after" },
     );
 
-    return updated ?? null;
+    return updated ? normalizeMongoUser(updated) : null;
   } catch (error) {
     console.error("[mongodb] Failed to update user profile:", error);
     return null;
@@ -581,5 +635,559 @@ export async function removeUserSavedJobInMongo(
   } catch (error) {
     console.error("[mongodb] Failed to remove user saved job:", error);
     return null;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Telegram Connection Helpers                                               */
+/* -------------------------------------------------------------------------- */
+
+export async function connectUserTelegramInMongo(
+  mongoUserId: string,
+  chatId: string,
+): Promise<StoredUserRecord | null> {
+  try {
+    if (!ObjectId.isValid(mongoUserId)) return null;
+    const db = await getMongoDb();
+    if (!db) return null;
+
+    const updated = await db
+      .collection<StoredUserRecord>("users")
+      .findOneAndUpdate(
+        { _id: new ObjectId(mongoUserId) },
+        {
+          $set: {
+            telegramChatId: chatId,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+        { returnDocument: "after" },
+      );
+
+    return updated ? normalizeMongoUser(updated) : null;
+  } catch (error) {
+    console.error("[mongodb] Failed to connect Telegram chatId:", error);
+    return null;
+  }
+}
+
+export async function disconnectUserTelegramInMongo(
+  userId: string,
+): Promise<boolean> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return false;
+
+    const res = await db.collection<StoredUserRecord>("users").updateOne(
+      { id: userId },
+      {
+        $set: {
+          telegramChatId: null,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    );
+    return res.matchedCount > 0;
+  } catch (error) {
+    console.error("[mongodb] Failed to disconnect Telegram:", error);
+    return false;
+  }
+}
+
+export async function clearTelegramChatIdByChatId(
+  chatId: string,
+): Promise<void> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return;
+
+    await db.collection<StoredUserRecord>("users").updateMany(
+      { telegramChatId: chatId },
+      {
+        $set: {
+          telegramChatId: null,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    );
+  } catch (error) {
+    console.error("[mongodb] Failed to clear blocked Telegram chatId:", error);
+  }
+}
+
+export async function getActiveProTelegramSubscribers(): Promise<
+  Array<{ mongoId: string; email: string; telegramChatId: string }>
+> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return [];
+
+    const nowIso = new Date().toISOString();
+    const docs = await db
+      .collection<StoredUserRecord>("users")
+      .find({
+        isPro: true,
+        proExpiresAt: { $gt: nowIso },
+        telegramChatId: { $ne: null },
+      })
+      .toArray();
+
+    return docs
+      .filter((doc) => Boolean(doc.telegramChatId))
+      .map((doc) => ({
+        mongoId: doc._id.toString(),
+        email: doc.email,
+        telegramChatId: String(doc.telegramChatId),
+      }));
+  } catch (error) {
+    console.error("[mongodb] Failed to list active Pro Telegram subscribers:", error);
+    return [];
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Jobs Collection Helpers                                                   */
+/* -------------------------------------------------------------------------- */
+
+function normalizeMongoJob(doc: WithId<MongoJobDocument>): Job {
+  const { _id, ...rest } = doc;
+  return {
+    ...rest,
+    id: _id.toString(),
+    isPremium: Boolean(rest.isPremium),
+    eligibleBatches: Array.isArray(rest.eligibleBatches)
+      ? rest.eligibleBatches
+      : [],
+    telegramBroadcasted: Boolean(rest.telegramBroadcasted),
+  };
+}
+
+export async function seedStaticJobsInMongo(staticJobs: Job[]): Promise<void> {
+  try {
+    const db = await getMongoDb();
+    if (!db || staticJobs.length === 0) return;
+
+    const nowIso = new Date().toISOString();
+    const ops = staticJobs.map((job) => ({
+      updateOne: {
+        filter: { slug: job.slug },
+        update: {
+          $setOnInsert: {
+            ...job,
+            isPremium: Boolean(job.isPremium),
+            eligibleBatches: job.eligibleBatches ?? [],
+            telegramBroadcasted: Boolean(job.telegramBroadcasted),
+            createdAt: job.createdAt ?? `${job.postedAt}T00:00:00.000Z`,
+            updatedAt: nowIso,
+          },
+        },
+        upsert: true,
+      },
+    }));
+
+    await db.collection<MongoJobDocument>("jobs").bulkWrite(ops, { ordered: false });
+  } catch (error) {
+    console.error("[mongodb] Failed to seed static jobs:", error);
+  }
+}
+
+export async function listJobsFromMongo(): Promise<Job[] | null> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return null;
+
+    const docs = await db
+      .collection<MongoJobDocument>("jobs")
+      .find({})
+      .sort({ postedAt: -1, createdAt: -1 })
+      .toArray();
+
+    return docs.map(normalizeMongoJob);
+  } catch (error) {
+    console.error("[mongodb] Failed to list jobs:", error);
+    return null;
+  }
+}
+
+export async function findJobByIdOrSlugFromMongo(
+  idOrSlug: string,
+): Promise<Job | null> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return null;
+
+    const col = db.collection<MongoJobDocument>("jobs");
+    const doc = ObjectId.isValid(idOrSlug)
+      ? await col.findOne({
+          $or: [{ _id: new ObjectId(idOrSlug) }, { slug: idOrSlug }],
+        })
+      : await col.findOne({ slug: idOrSlug });
+
+    return doc ? normalizeMongoJob(doc) : null;
+  } catch (error) {
+    console.error("[mongodb] Failed to find job:", error);
+    return null;
+  }
+}
+
+export async function createJobInMongo(
+  input: Omit<MongoJobDocument, "createdAt" | "updatedAt" | "telegramBroadcasted">,
+): Promise<{ ok: boolean; duplicate?: boolean; job?: Job }> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return { ok: false };
+
+    const nowIso = new Date().toISOString();
+    const doc: MongoJobDocument = {
+      ...input,
+      telegramBroadcasted: false,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    const res = await db.collection<MongoJobDocument>("jobs").insertOne(doc);
+    return {
+      ok: true,
+      job: {
+        ...doc,
+        id: res.insertedId.toString(),
+      },
+    };
+  } catch (error: unknown) {
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? (error as { code?: number }).code
+        : undefined;
+    if (code === 11000) {
+      return { ok: false, duplicate: true };
+    }
+    console.error("[mongodb] Failed to create job:", error);
+    return { ok: false };
+  }
+}
+
+export async function updateJobInMongo(
+  idOrSlug: string,
+  updates: Partial<Omit<MongoJobDocument, "createdAt">>,
+): Promise<Job | null> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return null;
+
+    const filter = ObjectId.isValid(idOrSlug)
+      ? { $or: [{ _id: new ObjectId(idOrSlug) }, { slug: idOrSlug }] }
+      : { slug: idOrSlug };
+
+    const updated = await db
+      .collection<MongoJobDocument>("jobs")
+      .findOneAndUpdate(
+        filter,
+        {
+          $set: {
+            ...updates,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+        { returnDocument: "after" },
+      );
+
+    return updated ? normalizeMongoJob(updated) : null;
+  } catch (error) {
+    console.error("[mongodb] Failed to update job:", error);
+    return null;
+  }
+}
+
+export async function findUnbroadcastedProJobsSince(
+  sinceHours: number,
+): Promise<Job[]> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return [];
+
+    const cutoffIso = new Date(
+      Date.now() - sinceHours * 60 * 60 * 1000,
+    ).toISOString();
+
+    const docs = await db
+      .collection<MongoJobDocument>("jobs")
+      .find({
+        isPremium: true,
+        telegramBroadcasted: { $ne: true },
+        createdAt: { $gte: cutoffIso },
+      })
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    return docs.map(normalizeMongoJob);
+  } catch (error) {
+    console.error("[mongodb] Failed to find unbroadcasted Pro jobs:", error);
+    return [];
+  }
+}
+
+export async function markJobsTelegramBroadcasted(
+  jobIds: string[],
+): Promise<void> {
+  try {
+    const db = await getMongoDb();
+    if (!db || jobIds.length === 0) return;
+
+    const objectIds = jobIds
+      .filter((id) => ObjectId.isValid(id))
+      .map((id) => new ObjectId(id));
+
+    if (objectIds.length === 0) return;
+
+    await db.collection<MongoJobDocument>("jobs").updateMany(
+      { _id: { $in: objectIds } },
+      {
+        $set: {
+          telegramBroadcasted: true,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    );
+  } catch (error) {
+    console.error("[mongodb] Failed to mark jobs as broadcasted:", error);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Payments Collection Helpers (Manual UPI UTR Verification)                 */
+/* -------------------------------------------------------------------------- */
+
+function normalizePayment(
+  doc: WithId<MongoPaymentRecord>,
+): MongoPaymentRecord {
+  const { _id, ...rest } = doc;
+  return {
+    ...rest,
+    id: _id.toString(),
+  };
+}
+
+export async function createPendingPaymentInMongo(input: {
+  userId: string;
+  userUuid?: string;
+  userEmail: string;
+  planId: ProPlanId;
+  amount: 99 | 249;
+  utr: string;
+}): Promise<{ ok: boolean; duplicate?: boolean; payment?: MongoPaymentRecord }> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return { ok: false };
+
+    const nowIso = new Date().toISOString();
+    const record: MongoPaymentRecord = {
+      userId: input.userId,
+      userUuid: input.userUuid,
+      userEmail: input.userEmail,
+      planId: input.planId,
+      amount: input.amount,
+      utr: input.utr,
+      status: "pending",
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    const res = await db
+      .collection<MongoPaymentRecord>("payments")
+      .insertOne(record);
+
+    return {
+      ok: true,
+      payment: {
+        ...record,
+        id: res.insertedId.toString(),
+      },
+    };
+  } catch (error: unknown) {
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? (error as { code?: number }).code
+        : undefined;
+    if (code === 11000) {
+      return { ok: false, duplicate: true };
+    }
+    console.error("[mongodb] Failed to create pending payment:", error);
+    return { ok: false };
+  }
+}
+
+export async function listPaymentsForAdmin(
+  status?: PaymentStatus,
+  limit = 100,
+): Promise<MongoPaymentRecord[] | null> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return null;
+
+    const filter = status ? { status } : {};
+    const docs = await db
+      .collection<MongoPaymentRecord>("payments")
+      .find(filter)
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .toArray();
+
+    return docs.map(normalizePayment);
+  } catch (error) {
+    console.error("[mongodb] Failed to list payments:", error);
+    return null;
+  }
+}
+
+export async function listPaymentsForUser(
+  userId: string,
+  userEmail: string,
+): Promise<MongoPaymentRecord[]> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return [];
+
+    const docs = await db
+      .collection<MongoPaymentRecord>("payments")
+      .find({ $or: [{ userId }, { userEmail }] })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .toArray();
+
+    return docs.map(normalizePayment);
+  } catch (error) {
+    console.error("[mongodb] Failed to list user payments:", error);
+    return [];
+  }
+}
+
+export async function approvePaymentInMongo(paymentId: string): Promise<{
+  ok: boolean;
+  error?: string;
+  payment?: MongoPaymentRecord;
+  user?: StoredUserRecord;
+}> {
+  try {
+    if (!ObjectId.isValid(paymentId)) {
+      return { ok: false, error: "Invalid payment ID." };
+    }
+    const db = await getMongoDb();
+    if (!db) return { ok: false, error: "Database unavailable." };
+
+    const paymentsCol = db.collection<MongoPaymentRecord>("payments");
+    const usersCol = db.collection<StoredUserRecord>("users");
+
+    const paymentDoc = await paymentsCol.findOne({
+      _id: new ObjectId(paymentId),
+    });
+    if (!paymentDoc) {
+      return { ok: false, error: "Payment record not found." };
+    }
+    if (paymentDoc.status === "approved") {
+      return { ok: false, error: "Payment has already been approved." };
+    }
+
+    const plan = PRO_PLANS[paymentDoc.planId];
+    if (!plan) {
+      return { ok: false, error: "Invalid plan on payment record." };
+    }
+
+    const userFilter = ObjectId.isValid(paymentDoc.userId)
+      ? { _id: new ObjectId(paymentDoc.userId) }
+      : { email: paymentDoc.userEmail };
+
+    const userDoc = await usersCol.findOne(userFilter);
+    if (!userDoc) {
+      return { ok: false, error: "Associated user not found." };
+    }
+
+    const nowMs = Date.now();
+    const currentExpiryMs = userDoc.proExpiresAt
+      ? new Date(userDoc.proExpiresAt).getTime()
+      : 0;
+    const baseMs =
+      userDoc.isPro && Number.isFinite(currentExpiryMs) && currentExpiryMs > nowMs
+        ? currentExpiryMs
+        : nowMs;
+    const nextExpiryIso = new Date(
+      baseMs + plan.durationDays * 24 * 60 * 60 * 1000,
+    ).toISOString();
+    const nowIso = new Date(nowMs).toISOString();
+
+    const updatedUser = await usersCol.findOneAndUpdate(
+      { _id: userDoc._id },
+      {
+        $set: {
+          isPro: true,
+          proExpiresAt: nextExpiryIso,
+          updatedAt: nowIso,
+        },
+      },
+      { returnDocument: "after" },
+    );
+
+    const updatedPayment = await paymentsCol.findOneAndUpdate(
+      { _id: paymentDoc._id },
+      {
+        $set: {
+          status: "approved",
+          updatedAt: nowIso,
+        },
+      },
+      { returnDocument: "after" },
+    );
+
+    return {
+      ok: true,
+      payment: updatedPayment ? normalizePayment(updatedPayment) : undefined,
+      user: updatedUser ? normalizeMongoUser(updatedUser) : undefined,
+    };
+  } catch (error) {
+    console.error("[mongodb] Failed to approve payment:", error);
+    return { ok: false, error: "Failed to approve payment." };
+  }
+}
+
+export async function rejectPaymentInMongo(paymentId: string): Promise<{
+  ok: boolean;
+  error?: string;
+  payment?: MongoPaymentRecord;
+}> {
+  try {
+    if (!ObjectId.isValid(paymentId)) {
+      return { ok: false, error: "Invalid payment ID." };
+    }
+    const db = await getMongoDb();
+    if (!db) return { ok: false, error: "Database unavailable." };
+
+    const paymentsCol = db.collection<MongoPaymentRecord>("payments");
+    const paymentDoc = await paymentsCol.findOne({
+      _id: new ObjectId(paymentId),
+    });
+    if (!paymentDoc) {
+      return { ok: false, error: "Payment record not found." };
+    }
+    if (paymentDoc.status === "approved") {
+      return { ok: false, error: "Cannot reject an already approved payment." };
+    }
+
+    const updated = await paymentsCol.findOneAndUpdate(
+      { _id: paymentDoc._id },
+      {
+        $set: {
+          status: "rejected",
+          updatedAt: new Date().toISOString(),
+        },
+      },
+      { returnDocument: "after" },
+    );
+
+    return {
+      ok: true,
+      payment: updated ? normalizePayment(updated) : undefined,
+    };
+  } catch (error) {
+    console.error("[mongodb] Failed to reject payment:", error);
+    return { ok: false, error: "Failed to reject payment." };
   }
 }

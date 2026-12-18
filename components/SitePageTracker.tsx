@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { sendPresenceHeartbeat, trackPageView } from "@/lib/tracking";
 
-const HEARTBEAT_INTERVAL_MS = 45_000;
+const HEARTBEAT_INTERVAL_MS = 120_000;
 
 export function SitePageTracker() {
   const pathname = usePathname();

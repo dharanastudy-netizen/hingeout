@@ -108,6 +108,9 @@ export async function POST(request: NextRequest) {
       note: "",
       updatedAt: nowIso,
     })),
+    isPro: false,
+    proExpiresAt: null,
+    telegramChatId: null,
     createdAt: nowIso,
     updatedAt: nowIso,
   };
@@ -133,6 +136,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const createdProfile = {
+    ...userRecord,
+    mongoId: created.mongoId,
+  };
+
   if (subscribeAlerts) {
     await saveNewsletterSubscriberToMongo({
       email,
@@ -149,7 +157,7 @@ export async function POST(request: NextRequest) {
 
   const response = NextResponse.json({
     ok: true,
-    user: toPublicUserProfile(userRecord),
+    user: toPublicUserProfile(createdProfile),
   });
   attachUserSessionCookie(response, userRecord.id, userRecord.email);
   return response;

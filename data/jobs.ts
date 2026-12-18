@@ -12,6 +12,7 @@ export type JobLevel =
   | "Founding";
 
 export interface Job {
+  id?: string;
   slug: string;
   title: string;
   company: string;
@@ -26,6 +27,12 @@ export interface Job {
   applyLinks?: Array<{ label: string; url: string }>;
   postedAt: string; // ISO date string: YYYY-MM-DD
   expiresAt?: string; // Optional ISO date string: YYYY-MM-DD
+  isPremium?: boolean;
+  hrContact?: string;
+  eligibleBatches?: string[];
+  telegramBroadcasted?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 /**
@@ -488,7 +495,10 @@ export const jobs: Job[] = [
   },
 ];
 
-export function isJobExpired(job: Job, referenceDate = new Date()): boolean {
+export function isJobExpired(
+  job: Pick<Job, "expiresAt">,
+  referenceDate = new Date(),
+): boolean {
   if (!job.expiresAt) return false;
   // Treat expiresAt (YYYY-MM-DD) as inclusive through the end of that UTC day.
   const expiryEndMs = Date.parse(`${job.expiresAt}T23:59:59.999Z`);

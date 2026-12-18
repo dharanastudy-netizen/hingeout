@@ -37,6 +37,11 @@ const NAV_LINKS: NavLinkItem[] = [
       pathname === "/jobs" && typeParam === "Internship",
   },
   {
+    label: "Pro",
+    href: "/pro",
+    match: (pathname) => pathname.startsWith("/pro"),
+  },
+  {
     label: "Career Resources",
     href: "/resources",
     match: (pathname) => pathname.startsWith("/resources"),

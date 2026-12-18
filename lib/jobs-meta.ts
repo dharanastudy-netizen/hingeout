@@ -45,8 +45,10 @@ export const JOB_CATEGORIES: ReadonlyArray<{
   },
 ];
 
-export function getJobCategory(job: Job): JobCategory {
-  const haystack = `${job.title} ${job.company} ${job.description}`.toLowerCase();
+export function getJobCategory(
+  job: Pick<Job, "title" | "description"> & { company?: string },
+): JobCategory {
+  const haystack = `${job.title} ${job.company ?? ""} ${job.description}`.toLowerCase();
 
   if (
     haystack.includes("embedded") ||
@@ -138,7 +140,10 @@ const CATEGORY_FALLBACK_SKILLS: Record<JobCategory, string[]> = {
   "Product & Design": ["User Research", "Interaction Design", "Product Strategy"],
 };
 
-export function getJobSkills(job: Job, max = 5): string[] {
+export function getJobSkills(
+  job: Pick<Job, "title" | "description" | "requirements">,
+  max = 5,
+): string[] {
   const combined = `${job.title} ${job.description} ${job.requirements.join(" ")}`;
   const matched: string[] = [];
 
@@ -342,26 +347,28 @@ export function getCategoryBySlug(slug: string) {
   return JOB_CATEGORIES.find((cat) => getCategorySlug(cat.name) === slug) ?? null;
 }
 
-export interface CompanyRolesSummary {
+export interface CompanyRolesSummary<T extends Pick<Job, "company" | "location" | "expiresAt"> = Job> {
   slug: string;
   company: string;
-  activeJobs: Job[];
-  closedJobs: Job[];
-  allJobs: Job[];
+  activeJobs: T[];
+  closedJobs: T[];
+  allJobs: T[];
   locations: string[];
 }
 
-export function getAllCompaniesSummary(
-  jobsList: Job[],
-  isExpiredFn: (job: Job) => boolean,
-): CompanyRolesSummary[] {
+export function getAllCompaniesSummary<
+  T extends Pick<Job, "company" | "location" | "expiresAt">,
+>(
+  jobsList: T[],
+  isExpiredFn: (job: T) => boolean,
+): Array<CompanyRolesSummary<T>> {
   const map = new Map<
     string,
     {
       company: string;
-      activeJobs: Job[];
-      closedJobs: Job[];
-      allJobs: Job[];
+      activeJobs: T[];
+      closedJobs: T[];
+      allJobs: T[];
       locations: Set<string>;
     }
   >();
@@ -402,11 +409,13 @@ export function getAllCompaniesSummary(
     );
 }
 
-export function getCompanySummaryBySlug(
-  jobsList: Job[],
+export function getCompanySummaryBySlug<
+  T extends Pick<Job, "company" | "location" | "expiresAt">,
+>(
+  jobsList: T[],
   slug: string,
-  isExpiredFn: (job: Job) => boolean,
-): CompanyRolesSummary | null {
+  isExpiredFn: (job: T) => boolean,
+): CompanyRolesSummary<T> | null {
   return (
     getAllCompaniesSummary(jobsList, isExpiredFn).find((item) => item.slug === slug) ??
     null

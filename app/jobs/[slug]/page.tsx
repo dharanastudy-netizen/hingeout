@@ -7,7 +7,9 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  Crown,
   IndianRupee,
+  Mail,
   MapPin,
   ShieldCheck,
 } from "lucide-react";
@@ -15,6 +17,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JobCard } from "@/components/JobCard";
+import { JobLockedCta } from "@/components/JobLockedCta";
 import { JobNewsletterPrompt } from "@/components/JobNewsletterPrompt";
 import { JobPageTracker } from "@/components/JobPageTracker";
 import { SaveJobButton } from "@/components/SaveJobButton";
@@ -23,25 +26,22 @@ import { TrackedApplyLink } from "@/components/TrackedApplyLink";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/Button";
 import { CompanyAvatar } from "@/components/ui/CompanyAvatar";
-import {
-  formatJobDate,
-  getJobBySlug,
-  getSortedJobs,
-  isJobExpired,
-} from "@/data/jobs";
+import { formatJobDate, isJobExpired } from "@/data/jobs";
+import { getAuthenticatedUser } from "@/lib/admin-auth";
 import {
   getCompanyMeta,
   getCompanySlug,
   getJobCategory,
   getJobSkills,
 } from "@/lib/jobs-meta";
+import {
+  getAllJobsFromStore,
+  getJobByIdOrSlugFromStore,
+} from "@/lib/jobs-store";
+import { sanitizeJobForUser } from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return getSortedJobs().map((job) => ({ slug: job.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -49,7 +49,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const job = getJobBySlug(slug);
+  const job = await getJobByIdOrSlugFromStore(slug);
   if (!job) {
     return {
       title: "Opportunity not found",
@@ -81,16 +81,22 @@ export default async function JobDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const job = getJobBySlug(slug);
-  if (!job) notFound();
+  const [rawJob, user, allJobs] = await Promise.all([
+    getJobByIdOrSlugFromStore(slug),
+    getAuthenticatedUser(),
+    getAllJobsFromStore(),
+  ]);
 
+  if (!rawJob) notFound();
+
+  const job = sanitizeJobForUser(rawJob, user);
   const expired = isJobExpired(job);
   const canonicalUrl = getCanonicalUrl(`/jobs/${job.slug}`);
   const category = getJobCategory(job);
   const skills = getJobSkills(job, 6);
   const companyMeta = getCompanyMeta(job.company);
 
-  const similarJobs = getSortedJobs()
+  const similarJobs = allJobs
     .filter((candidate) => candidate.slug !== job.slug && !isJobExpired(candidate))
     .sort((a, b) => {
       const aMatch =
@@ -99,7 +105,8 @@ export default async function JobDetailPage({
         getJobCategory(b) === category || b.company === job.company ? 1 : 0;
       return bMatch - aMatch || b.postedAt.localeCompare(a.postedAt);
     })
-    .slice(0, 3);
+    .slice(0, 3)
+    .map((candidate) => sanitizeJobForUser(candidate, user));
 
   const employmentTypeMap = {
     "Full-time": "FULL_TIME",
@@ -156,6 +163,10 @@ export default async function JobDetailPage({
       },
     ],
   };
+
+  const hrContactIsUrl = Boolean(
+    job.hrContact && /^https?:\/\//i.test(job.hrContact),
+  );
 
   return (
     <div className="bg-[#F8FAFC] py-8 sm:py-12">
@@ -239,6 +250,12 @@ export default async function JobDetailPage({
               <CompanyAvatar company={job.company} size="lg" />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
+                  {job.isPremium ? (
+                    <Badge variant="primary">
+                      <Crown aria-hidden="true" className="h-3 w-3" />
+                      HingedOut Pro
+                    </Badge>
+                  ) : null}
                   <Badge variant={expired ? "danger" : "success"}>
                     {expired ? "Closed" : "Accepting applications"}
                   </Badge>
@@ -249,6 +266,11 @@ export default async function JobDetailPage({
                   </Badge>
                   <Badge variant="neutral">{job.workMode}</Badge>
                   <Badge variant="neutral">{category}</Badge>
+                  {job.eligibleBatches.length > 0 ? (
+                    <Badge variant="neutral">
+                      Batch {job.eligibleBatches.join(", ")}
+                    </Badge>
+                  ) : null}
                 </div>
 
                 <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
@@ -326,9 +348,17 @@ export default async function JobDetailPage({
             </div>
           </dl>
 
-          {/* Primary Actions */}
+          {/* Primary Actions (Strictly Gated when job.locked is true) */}
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#F1F5F9] pt-6">
-            {job.applyLinks && job.applyLinks.length > 0 ? (
+            {job.locked ? (
+              <div className="w-full sm:flex-1">
+                <JobLockedCta
+                  isLoggedIn={Boolean(user)}
+                  jobSlug={job.slug}
+                  mode="apply"
+                />
+              </div>
+            ) : job.applyLinks && job.applyLinks.length > 0 ? (
               job.applyLinks.map((linkItem, idx) => (
                 <TrackedApplyLink
                   key={linkItem.url}
@@ -350,7 +380,7 @@ export default async function JobDetailPage({
                   <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                 </TrackedApplyLink>
               ))
-            ) : (
+            ) : job.applyUrl ? (
               <TrackedApplyLink
                 slug={job.slug}
                 href={job.applyUrl}
@@ -367,7 +397,7 @@ export default async function JobDetailPage({
                 </span>
                 <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
               </TrackedApplyLink>
-            )}
+            ) : null}
 
             <SaveJobButton
               slug={job.slug}
@@ -376,10 +406,12 @@ export default async function JobDetailPage({
               size="lg"
             />
 
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#475569] sm:ml-auto">
-              <ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#16A34A]" />
-              Redirects directly to the official hiring portal
-            </span>
+            {!job.locked ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#475569] sm:ml-auto">
+                <ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#16A34A]" />
+                Redirects directly to the official hiring portal
+              </span>
+            ) : null}
           </div>
         </header>
 
@@ -412,6 +444,52 @@ export default async function JobDetailPage({
                   </li>
                 ))}
               </ul>
+
+              {/* HR / Recruiter Contact Section (Pro-only) */}
+              {job.hrContact ? (
+                <div className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <Mail
+                        aria-hidden="true"
+                        className="h-4.5 w-4.5 shrink-0 text-[#16A34A]"
+                      />
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#15803D]">
+                          Unlocked HR / Recruiter Contact
+                        </p>
+                        <p className="mt-0.5 text-sm font-semibold text-[#0F172A]">
+                          {job.hrContact}
+                        </p>
+                      </div>
+                    </div>
+                    <a
+                      href={
+                        hrContactIsUrl
+                          ? job.hrContact
+                          : `mailto:${job.hrContact}`
+                      }
+                      target={hrContactIsUrl ? "_blank" : undefined}
+                      rel={hrContactIsUrl ? "noopener noreferrer" : undefined}
+                      className={buttonStyles({
+                        variant: "softSuccess",
+                        size: "sm",
+                      })}
+                    >
+                      <span>{hrContactIsUrl ? "Open Profile" : "Send Email"}</span>
+                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </div>
+              ) : job.hrContactLocked ? (
+                <div className="mt-8">
+                  <JobLockedCta
+                    isLoggedIn={Boolean(user)}
+                    jobSlug={job.slug}
+                    mode="hr"
+                  />
+                </div>
+              ) : null}
 
               {/* Skills */}
               {skills.length > 0 ? (
@@ -463,10 +541,10 @@ export default async function JobDetailPage({
               </div>
 
               <div className="mt-5 space-y-2.5">
-                {!expired ? (
+                {!expired && !job.locked && (job.applyLinks?.[0]?.url || job.applyUrl) ? (
                   <TrackedApplyLink
                     slug={job.slug}
-                    href={job.applyLinks?.[0]?.url ?? job.applyUrl}
+                    href={job.applyLinks?.[0]?.url ?? job.applyUrl ?? ""}
                     label={`Sidebar Apply — ${job.title}`}
                     className={buttonStyles({
                       variant: "primary",

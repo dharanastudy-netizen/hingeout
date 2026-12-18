@@ -4,9 +4,12 @@ import Link from "next/link";
 import { CompanyCard } from "@/components/CompanyCard";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/Button";
-import { getSortedJobs, isJobExpired } from "@/data/jobs";
+import { isJobExpired } from "@/data/jobs";
 import { getAllCompaniesSummary } from "@/lib/jobs-meta";
+import { getAllJobsFromStore } from "@/lib/jobs-store";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Companies Hiring",
@@ -24,8 +27,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function CompaniesIndexPage() {
-  const companies = getAllCompaniesSummary(getSortedJobs(), isJobExpired);
+export default async function CompaniesIndexPage() {
+  const allJobs = await getAllJobsFromStore();
+  const companies = getAllCompaniesSummary(allJobs, isJobExpired);
 
   return (
     <div className="bg-[#F8FAFC] py-10 sm:py-14">

@@ -5,7 +5,9 @@ import {
   Bookmark,
   Briefcase,
   Clock,
+  Crown,
   IndianRupee,
+  Lock,
   MapPin,
 } from "lucide-react";
 import Link from "next/link";
@@ -17,10 +19,11 @@ import { useToast } from "@/components/ui/Toast";
 import type { Job } from "@/data/jobs";
 import { formatJobDate, isJobExpired } from "@/data/jobs";
 import { getJobCategory, getJobSkills } from "@/lib/jobs-meta";
+import type { ClientSafeJob } from "@/lib/pro";
 import { useSavedJobs } from "@/lib/saved-jobs";
 
 export interface JobCardProps {
-  job: Job;
+  job: Job | ClientSafeJob;
   index?: number;
 }
 
@@ -31,6 +34,10 @@ export function JobCard({ job }: JobCardProps) {
   const { isSaved, toggleSaved } = useSavedJobs();
   const { showToast } = useToast();
   const saved = isSaved(job.slug);
+  const isLocked =
+    ("locked" in job && job.locked) || !("applyUrl" in job && job.applyUrl);
+  const applyHref = "applyUrl" in job ? job.applyUrl : undefined;
+  const batches = job.eligibleBatches ?? [];
 
   function handleBookmarkToggle() {
     const nowSaved = toggleSaved(job.slug);
@@ -57,6 +64,12 @@ export function JobCard({ job }: JobCardProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {job.isPremium ? (
+              <Badge variant="primary">
+                <Crown aria-hidden="true" className="h-3 w-3" />
+                Pro
+              </Badge>
+            ) : null}
             {expired ? (
               <Badge variant="danger">Closed</Badge>
             ) : (
@@ -116,6 +129,11 @@ export function JobCard({ job }: JobCardProps) {
               {job.salary}
             </span>
           ) : null}
+          {batches.length > 0 ? (
+            <span className="inline-flex items-center gap-1 font-medium text-[#4F46E5]">
+              Batch: {batches.join(", ")}
+            </span>
+          ) : null}
         </div>
 
         {/* Skills preview (up to 3 pills so card stays clean) */}
@@ -152,18 +170,28 @@ export function JobCard({ job }: JobCardProps) {
           </Link>
 
           {!expired ? (
-            <TrackedApplyLink
-              href={job.applyUrl}
-              slug={job.slug}
-              label={`Card Apply — ${job.title}`}
-              className={buttonStyles({ variant: "primary", size: "sm" })}
-            >
-              Apply
-              <span className="sr-only">
-                for {job.title} at {job.company} (opens in new tab)
-              </span>
-              <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-            </TrackedApplyLink>
+            isLocked || !applyHref ? (
+              <Link
+                href={`/jobs/${job.slug}`}
+                className={buttonStyles({ variant: "softPrimary", size: "sm" })}
+              >
+                <Lock aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Unlock Pro</span>
+              </Link>
+            ) : (
+              <TrackedApplyLink
+                href={applyHref}
+                slug={job.slug}
+                label={`Card Apply — ${job.title}`}
+                className={buttonStyles({ variant: "primary", size: "sm" })}
+              >
+                Apply
+                <span className="sr-only">
+                  for {job.title} at {job.company} (opens in new tab)
+                </span>
+                <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </TrackedApplyLink>
+            )
           ) : null}
         </div>
       </div>

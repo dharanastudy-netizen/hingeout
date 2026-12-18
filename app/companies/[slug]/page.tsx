@@ -6,21 +6,17 @@ import { JobCard } from "@/components/JobCard";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/Button";
 import { CompanyAvatar } from "@/components/ui/CompanyAvatar";
-import { getSortedJobs, isJobExpired } from "@/data/jobs";
+import { isJobExpired } from "@/data/jobs";
+import { getAuthenticatedUser } from "@/lib/admin-auth";
 import {
-  getAllCompaniesSummary,
   getCompanyMeta,
   getCompanySummaryBySlug,
 } from "@/lib/jobs-meta";
+import { getAllJobsFromStore } from "@/lib/jobs-store";
+import { sanitizeJobForUser } from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return getAllCompaniesSummary(getSortedJobs(), isJobExpired).map((item) => ({
-    slug: item.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -28,7 +24,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const summary = getCompanySummaryBySlug(getSortedJobs(), slug, isJobExpired);
+  const allJobs = await getAllJobsFromStore();
+  const summary = getCompanySummaryBySlug(allJobs, slug, isJobExpired);
   if (!summary) {
     return { title: "Company not found" };
   }
@@ -56,7 +53,12 @@ export default async function CompanyRolesPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const summary = getCompanySummaryBySlug(getSortedJobs(), slug, isJobExpired);
+  const [rawJobs, user] = await Promise.all([
+    getAllJobsFromStore(),
+    getAuthenticatedUser(),
+  ]);
+  const safeJobs = rawJobs.map((job) => sanitizeJobForUser(job, user));
+  const summary = getCompanySummaryBySlug(safeJobs, slug, isJobExpired);
   if (!summary) notFound();
 
   const meta = getCompanyMeta(summary.company);

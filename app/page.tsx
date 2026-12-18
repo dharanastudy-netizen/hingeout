@@ -26,13 +26,18 @@ import { JobCard } from "@/components/JobCard";
 import { NewsletterSignupCard } from "@/components/NewsletterSignupCard";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/Button";
-import { getActiveJobs, getSortedJobs, isJobExpired } from "@/data/jobs";
+import { isJobExpired } from "@/data/jobs";
+import { getAuthenticatedUser } from "@/lib/admin-auth";
 import {
   JOB_CATEGORIES,
   getJobCategory,
   type JobCategory,
 } from "@/lib/jobs-meta";
+import { getAllJobsFromStore } from "@/lib/jobs-store";
+import { sanitizeJobForUser } from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
@@ -85,9 +90,13 @@ const CAREER_RESOURCE_PREVIEWS = [
   },
 ];
 
-export default function HomePage() {
-  const allJobs = getSortedJobs();
-  const activeJobs = getActiveJobs();
+export default async function HomePage() {
+  const [rawJobs, user] = await Promise.all([
+    getAllJobsFromStore(),
+    getAuthenticatedUser(),
+  ]);
+  const allJobs = rawJobs.map((job) => sanitizeJobForUser(job, user));
+  const activeJobs = allJobs.filter((job) => !isJobExpired(job));
   const latestOpportunities = (activeJobs.length > 0 ? activeJobs : allJobs).slice(
     0,
     6,

@@ -177,11 +177,21 @@ Track site-wide visits (`page_view`), job views (`job_view`), external Apply cli
 
 ## Adding a New Job
 
-Append one object to the `jobs` array in [`data/jobs.ts`](data/jobs.ts). The `/jobs` list, `/jobs/[slug]` page, `sitemap.xml`, `JobPosting` JSON-LD, and `next/og` social image update automatically on the next build.
+Create Free or Pro jobs directly from `/admin/jobs` (stored in MongoDB) or append one object to the `jobs` array in [`data/jobs.ts`](data/jobs.ts). The `/jobs` list, `/jobs/[slug]` page, `sitemap.xml`, `JobPosting` JSON-LD, and `next/og` social image update automatically.
+
+## HingedOut Pro (UPI Payments, Telegram Alerts & Admin Panel)
+
+Configure these additional environment variables in `.env.local` and Vercel:
+
+- `MONGODB_URI` (required for Pro accounts, UPI UTR payments, Telegram chat IDs, and admin-created jobs)
+- `NEXT_PUBLIC_UPI_ID` & `NEXT_PUBLIC_UPI_NAME` (merchant UPI ID and display name for the UPI QR modal)
+- `TELEGRAM_BOT_TOKEN`, `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (for `/api/telegram/webhook` and `/api/admin/broadcast-telegram`)
+- `ADMIN_EMAIL` (logged-in user email allowed to access `/admin/jobs` and `/admin/payments`)
+- `CRON_API_KEY` (`x-api-key` header for automated n8n / cron triggers to `POST /api/admin/broadcast-telegram`)
 
 ## Deploying to Vercel
 
 1. Push branch `feature/blog-jobs-seo` (or merge to `main`) to GitHub/GitLab/Bitbucket.
 2. Import the repository in Vercel (**Add New → Project**).
-3. Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EARLY_ACCESS_TO_EMAIL`, `DASHBOARD_USERNAME`, `DASHBOARD_PASSWORD` (and optionally `GOOGLE_SHEET_WEBHOOK_URL`, `GOOGLE_SHEET_TRACKING_WEBHOOK_URL`) under **Settings → Environment Variables**.
+3. Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EARLY_ACCESS_TO_EMAIL`, `DASHBOARD_USERNAME`, `DASHBOARD_PASSWORD`, `MONGODB_URI`, `NEXT_PUBLIC_UPI_ID`, `NEXT_PUBLIC_UPI_NAME`, `TELEGRAM_BOT_TOKEN`, `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `ADMIN_EMAIL`, and `CRON_API_KEY` under **Settings → Environment Variables**.
 4. Deploy with the default Next.js build settings (`npm run build`).

@@ -4,8 +4,13 @@ import { Suspense } from "react";
 import { JobsExplorer } from "@/components/JobsExplorer";
 import { Badge } from "@/components/ui/Badge";
 import { JobCardSkeleton } from "@/components/ui/Skeleton";
-import { getActiveJobs, getSortedJobs } from "@/data/jobs";
+import { isJobExpired } from "@/data/jobs";
+import { getAuthenticatedUser } from "@/lib/admin-auth";
+import { getAllJobsFromStore } from "@/lib/jobs-store";
+import { sanitizeJobForUser } from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Explore Jobs & Internships",
@@ -33,9 +38,13 @@ function JobsExplorerSkeleton() {
   );
 }
 
-export default function JobsPage() {
-  const allJobs = getSortedJobs();
-  const activeCount = getActiveJobs().length;
+export default async function JobsPage() {
+  const [rawJobs, user] = await Promise.all([
+    getAllJobsFromStore(),
+    getAuthenticatedUser(),
+  ]);
+  const allJobs = rawJobs.map((job) => sanitizeJobForUser(job, user));
+  const activeCount = allJobs.filter((job) => !isJobExpired(job)).length;
 
   return (
     <div className="bg-[#F8FAFC] py-10 sm:py-14">

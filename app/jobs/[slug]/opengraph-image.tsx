@@ -1,19 +1,15 @@
 import { ImageResponse } from "next/og";
-import { getJobBySlug, isJobExpired, jobs } from "@/data/jobs";
+import { isJobExpired } from "@/data/jobs";
+import { getJobByIdOrSlugFromStore } from "@/lib/jobs-store";
 import { SITE_CONFIG } from "@/lib/site";
 
 export const alt = "HingeOut Job Posting";
+export const revalidate = 86400;
 export const size = {
   width: 1200,
   height: 630,
 };
 export const contentType = "image/png";
-
-export async function generateStaticParams() {
-  return jobs.map((job) => ({
-    slug: job.slug,
-  }));
-}
 
 export default async function JobOpenGraphImage({
   params,
@@ -21,7 +17,7 @@ export default async function JobOpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const job = getJobBySlug(slug);
+  const job = await getJobByIdOrSlugFromStore(slug);
 
   const title = job?.title ?? "Open Role";
   const company = job?.company ?? SITE_CONFIG.name;

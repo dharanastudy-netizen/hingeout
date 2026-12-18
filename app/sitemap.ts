@@ -1,14 +1,18 @@
 import type { MetadataRoute } from "next";
-import { getSortedJobs, isJobExpired, jobs } from "@/data/jobs";
+import { isJobExpired } from "@/data/jobs";
 import {
   JOB_CATEGORIES,
   getAllCompaniesSummary,
   getCategorySlug,
 } from "@/lib/jobs-meta";
+import { getAllJobsFromStore } from "@/lib/jobs-store";
 import { getCanonicalUrl } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  const allJobs = await getAllJobsFromStore();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -25,6 +29,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: getCanonicalUrl("/companies"),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: getCanonicalUrl("/pro"),
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
@@ -62,7 +72,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const companyRoutes: MetadataRoute.Sitemap = getAllCompaniesSummary(
-    getSortedJobs(),
+    allJobs,
     isJobExpired,
   ).map((company) => ({
     url: getCanonicalUrl(`/companies/${company.slug}`),
@@ -78,7 +88,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.75,
   }));
 
-  const jobRoutes: MetadataRoute.Sitemap = jobs.map((job) => ({
+  const jobRoutes: MetadataRoute.Sitemap = allJobs.map((job) => ({
     url: getCanonicalUrl(`/jobs/${job.slug}`),
     lastModified: new Date(`${job.postedAt}T00:00:00Z`),
     changeFrequency: "weekly",

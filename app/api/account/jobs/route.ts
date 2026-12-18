@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getJobBySlug } from "@/data/jobs";
 import {
   type ApplicationStatus,
   getCurrentUserSession,
   VALID_APPLICATION_STATUSES,
 } from "@/lib/auth";
 import { sanitizeField } from "@/lib/api-utils";
+import { getJobByIdOrSlugFromStore } from "@/lib/jobs-store";
 import {
   isMongoConfigured,
   removeUserSavedJobInMongo,
@@ -39,7 +39,8 @@ export async function PUT(request: NextRequest) {
   }
 
   const slug = sanitizeField(body.slug, 160);
-  if (!slug || !getJobBySlug(slug)) {
+  const job = slug ? await getJobByIdOrSlugFromStore(slug) : null;
+  if (!job) {
     return NextResponse.json(
       { ok: false, error: "Unknown job listing." },
       { status: 400 },
@@ -56,7 +57,7 @@ export async function PUT(request: NextRequest) {
 
   const savedJobs = await upsertUserSavedJobInMongo(
     session.userId,
-    slug,
+    job.slug,
     status,
     note,
     new Date().toISOString(),

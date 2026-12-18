@@ -36,6 +36,7 @@ export interface TrackedJobApplication {
 
 export interface PublicUserProfile {
   id: string;
+  mongoId?: string;
   name: string;
   email: string;
   college: string;
@@ -43,6 +44,9 @@ export interface PublicUserProfile {
   fields: NewsletterFieldKey[];
   rolePreference: NewsletterRolePreference;
   savedJobs: TrackedJobApplication[];
+  isPro: boolean;
+  proExpiresAt: string | null;
+  telegramChatId: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -183,6 +187,7 @@ export async function getCurrentUserSession(): Promise<{
 export function toPublicUserProfile(user: StoredUserRecord): PublicUserProfile {
   return {
     id: user.id,
+    mongoId: user.mongoId,
     name: user.name,
     email: user.email,
     college: user.college,
@@ -190,6 +195,9 @@ export function toPublicUserProfile(user: StoredUserRecord): PublicUserProfile {
     fields: user.fields,
     rolePreference: user.rolePreference,
     savedJobs: user.savedJobs,
+    isPro: Boolean(user.isPro),
+    proExpiresAt: user.proExpiresAt ?? null,
+    telegramChatId: user.telegramChatId ?? null,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };

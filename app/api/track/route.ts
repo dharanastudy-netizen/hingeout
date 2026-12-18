@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getJobBySlug } from "@/data/jobs";
 import {
   appendLocalTrackingEvent,
   touchLiveVisitor,
   type TrackingEventRecord,
 } from "@/lib/analytics";
 import { createRateLimiter, getClientIp, sanitizeField } from "@/lib/api-utils";
+import { getJobByIdOrSlugFromStore } from "@/lib/jobs-store";
 import { isMongoConfigured, saveTrackingEventToMongo } from "@/lib/mongodb";
 
 const VALID_EVENTS = new Set([
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     let heartbeatTitle: string | undefined;
     if (path.startsWith("/jobs/")) {
       const slugFromPath = path.slice("/jobs/".length);
-      const job = getJobBySlug(slugFromPath);
+      const job = await getJobByIdOrSlugFromStore(slugFromPath);
       if (job) {
         heartbeatTitle = `${job.title} (${job.company})`;
       }
@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
       );
     }
   } else {
-    const job = slug ? getJobBySlug(slug) : undefined;
+    const job = slug ? await getJobByIdOrSlugFromStore(slug) : null;
     if (!job) {
       return NextResponse.json(
         { ok: false, error: "Unknown job slug." },

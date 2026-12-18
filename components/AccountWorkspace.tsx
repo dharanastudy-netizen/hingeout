@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AUTH_CHANGE_EVENT } from "@/components/AuthForm";
+import { ProAccountCard } from "@/components/ProAccountCard";
 import { TrackedApplyLink } from "@/components/TrackedApplyLink";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonStyles } from "@/components/ui/Button";
@@ -24,13 +25,14 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useToast } from "@/components/ui/Toast";
-import { getJobBySlug, getSortedJobs, isJobExpired } from "@/data/jobs";
+import { isJobExpired } from "@/data/jobs";
 import type {
   ApplicationStatus,
   PublicUserProfile,
   TrackedJobApplication,
 } from "@/lib/auth";
 import { getJobCategory } from "@/lib/jobs-meta";
+import type { MongoPaymentRecord } from "@/lib/mongodb";
 import {
   getDefaultNewsletterField,
   NEWSLETTER_FIELD_MAP,
@@ -39,10 +41,14 @@ import {
   type NewsletterFieldKey,
   type NewsletterRolePreference,
 } from "@/lib/newsletter";
+import type { ClientSafeJob } from "@/lib/pro";
 import { replaceSavedSlugs } from "@/lib/saved-jobs";
 
 interface AccountWorkspaceProps {
   initialUser: PublicUserProfile;
+  availableJobs: ClientSafeJob[];
+  recentPayments: MongoPaymentRecord[];
+  isAdmin?: boolean;
 }
 
 const STATUS_OPTIONS: ReadonlyArray<{ value: ApplicationStatus; label: string }> =
@@ -53,11 +59,20 @@ const STATUS_OPTIONS: ReadonlyArray<{ value: ApplicationStatus; label: string }>
     { value: "offer", label: "Offer" },
   ];
 
-export function AccountWorkspace({ initialUser }: AccountWorkspaceProps) {
+export function AccountWorkspace({
+  initialUser,
+  availableJobs,
+  recentPayments,
+  isAdmin = false,
+}: AccountWorkspaceProps) {
   const router = useRouter();
   const { showToast } = useToast();
 
   const [user, setUser] = useState<PublicUserProfile>(initialUser);
+  const jobsBySlug = useMemo(
+    () => new Map(availableJobs.map((job) => [job.slug, job])),
+    [availableJobs],
+  );
   const [savedJobs, setSavedJobs] = useState<TrackedJobApplication[]>(
     initialUser.savedJobs,
   );
@@ -104,7 +119,7 @@ export function AccountWorkspace({ initialUser }: AccountWorkspaceProps) {
     const savedSet = new Set(savedJobs.map((item) => item.slug));
     const fieldSet = new Set(fields);
 
-    return getSortedJobs()
+    return availableJobs
       .filter((job) => !isJobExpired(job) && !savedSet.has(job.slug))
       .filter((job) => {
         const category = getJobCategory(job);
@@ -112,7 +127,7 @@ export function AccountWorkspace({ initialUser }: AccountWorkspaceProps) {
         return fieldSet.has(mappedField);
       })
       .slice(0, 4);
-  }, [fields, savedJobs]);
+  }, [availableJobs, fields, savedJobs]);
 
   const handleSaveOrUpdateJob = async (
     slug: string,
@@ -305,6 +320,14 @@ export function AccountWorkspace({ initialUser }: AccountWorkspaceProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {isAdmin ? (
+            <Link
+              href="/admin/jobs"
+              className={buttonStyles({ variant: "softPrimary", size: "sm" })}
+            >
+              Admin Panel
+            </Link>
+          ) : null}
           <Link
             href="/jobs"
             className={buttonStyles({ variant: "outline", size: "sm" })}
@@ -322,6 +345,20 @@ export function AccountWorkspace({ initialUser }: AccountWorkspaceProps) {
           </Button>
         </div>
       </div>
+
+      {/* HingedOut Pro Membership & Telegram Card */}
+      <ProAccountCard
+        user={user}
+        recentPayments={recentPayments}
+        onTelegramDisconnected={() => {
+          setUser((prev) => ({ ...prev, telegramChatId: null }));
+          showToast({
+            title: "Telegram disconnected",
+            description: "You can reconnect anytime from this card.",
+            tone: "info",
+          });
+        }}
+      />
 
       {/* Tracker Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -375,7 +412,7 @@ export function AccountWorkspace({ initialUser }: AccountWorkspaceProps) {
             {savedJobs.length > 0 ? (
               <div className="mt-5 space-y-4">
                 {savedJobs.map((item) => {
-                  const job = getJobBySlug(item.slug);
+                  const job = jobsBySlug.get(item.slug);
                   if (!job) return null;
                   const expired = isJobExpired(job);
                   const draftNote = noteDrafts[item.slug] ?? item.note ?? "";
@@ -405,6 +442,16 @@ export function AccountWorkspace({ initialUser }: AccountWorkspaceProps) {
                         <div className="flex items-center gap-2">
                           {expired ? (
                             <Badge variant="neutral">Closed</Badge>
+                          ) : job.locked || !job.applyUrl ? (
+                            <Link
+                              href={`/jobs/${job.slug}`}
+                              className={buttonStyles({
+                                variant: "softPrimary",
+                                size: "sm",
+                              })}
+                            >
+                              <span>Unlock Pro</span>
+                            </Link>
                           ) : (
                             <TrackedApplyLink
                               slug={job.slug}
