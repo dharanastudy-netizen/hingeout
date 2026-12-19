@@ -225,6 +225,17 @@ export function AuthForm() {
           required
         />
 
+        {mode === "login" ? (
+          <div className="-mt-2 flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-[#4F46E5] hover:text-[#4338CA] hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+        ) : null}
+
         {mode === "register" ? (
           <>
             <div className="grid gap-3 sm:grid-cols-2">

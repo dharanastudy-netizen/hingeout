@@ -53,6 +53,8 @@ export interface PublicUserProfile {
 
 export interface StoredUserRecord extends PublicUserProfile {
   passwordHash: string;
+  passwordResetTokenHash?: string;
+  passwordResetExpiresAt?: string;
 }
 
 function getAuthSecret(): string {

@@ -134,6 +134,7 @@ async function ensureIndexes(db: Db): Promise<void> {
           { key: { email: 1 }, unique: true },
           { key: { id: 1 }, unique: true },
           { key: { telegramChatId: 1 } },
+          { key: { passwordResetTokenHash: 1 }, sparse: true },
           { key: { updatedAt: -1 } },
         ]),
       db
@@ -449,6 +450,81 @@ export async function findUserByIdFromMongo(
   } catch (error) {
     console.error("[mongodb] Failed to find user by id:", error);
     return { ok: false, user: null };
+  }
+}
+
+export async function setUserPasswordResetTokenInMongo(
+  email: string,
+  tokenHash: string,
+  expiresAtIso: string,
+): Promise<StoredUserRecord | null> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return null;
+
+    const updated = await db
+      .collection<StoredUserRecord>("users")
+      .findOneAndUpdate(
+        { email },
+        {
+          $set: {
+            passwordResetTokenHash: tokenHash,
+            passwordResetExpiresAt: expiresAtIso,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+        { returnDocument: "after" },
+      );
+
+    return updated ? normalizeMongoUser(updated) : null;
+  } catch (error) {
+    console.error("[mongodb] Failed to set password reset token:", error);
+    return null;
+  }
+}
+
+export async function resetUserPasswordByTokenInMongo(
+  tokenHash: string,
+  newPasswordHash: string,
+  nowIso: string,
+): Promise<{ ok: boolean; error?: string; user?: StoredUserRecord }> {
+  try {
+    const db = await getMongoDb();
+    if (!db) {
+      return { ok: false, error: "Database unavailable." };
+    }
+
+    const updated = await db
+      .collection<StoredUserRecord>("users")
+      .findOneAndUpdate(
+        {
+          passwordResetTokenHash: tokenHash,
+          passwordResetExpiresAt: { $gt: nowIso },
+        },
+        {
+          $set: {
+            passwordHash: newPasswordHash,
+            updatedAt: nowIso,
+          },
+          $unset: {
+            passwordResetTokenHash: "",
+            passwordResetExpiresAt: "",
+          },
+        },
+        { returnDocument: "after" },
+      );
+
+    if (!updated) {
+      return {
+        ok: false,
+        error: "Reset link is invalid or has expired. Please request a new one.",
+      };
+    }
+
+    return { ok: true, user: normalizeMongoUser(updated) };
+  } catch (error) {
+    console.error("[mongodb] Failed to reset password:", error);
+    return { ok: false, error: "Could not reset password right now." };
   }
 }
 

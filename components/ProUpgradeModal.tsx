@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowRight,
   Check,
   CheckCircle2,
   Copy,
@@ -11,18 +12,22 @@ import {
   Smartphone,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useMemo, useState } from "react";
+import { AUTH_CHANGE_EVENT } from "@/components/AuthForm";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import type { PublicUserProfile } from "@/lib/auth";
 import {
   buildUpiPaymentUri,
   PRO_PAYMENT_DISCLAIMER,
   PRO_PLANS,
   type ProPlanId,
 } from "@/lib/pro";
+import { readSavedSlugs, replaceSavedSlugs } from "@/lib/saved-jobs";
 
 export interface ProUpgradeModalProps {
   open: boolean;
@@ -37,9 +42,19 @@ export function ProUpgradeModal({
   onClose,
   initialPlan = "pro_3m",
   isLoggedIn,
-  loginRedirectPath = "/pro",
+  loginRedirectPath: _loginRedirectPath = "/pro",
 }: ProUpgradeModalProps) {
+  void _loginRedirectPath;
+  const router = useRouter();
   const [selectedPlan, setSelectedPlan] = useState<ProPlanId>(initialPlan);
+  const [justAuthenticated, setJustAuthenticated] = useState(false);
+  const [authMode, setAuthMode] = useState<"register" | "login">("register");
+  const [authName, setAuthName] = useState("");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authPending, setAuthPending] = useState(false);
+  const [authError, setAuthError] = useState<string | undefined>();
+
   const [utr, setUtr] = useState("");
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -51,6 +66,7 @@ export function ProUpgradeModal({
     connected: boolean;
   } | null>(null);
 
+  const authenticated = isLoggedIn || justAuthenticated;
   const botUsername =
     process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.trim() || "HingedOutProBot";
 
@@ -61,9 +77,82 @@ export function ProUpgradeModal({
     [selectedPlan],
   );
   const activePlan = PRO_PLANS[selectedPlan];
-  const effectiveRedirectPath = loginRedirectPath.startsWith("/pro")
-    ? `/pro?upgrade=1&plan=${selectedPlan}`
-    : loginRedirectPath;
+
+  const handleQuickAuth = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setAuthError(undefined);
+
+    const trimmedEmail = authEmail.trim().toLowerCase();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setAuthError("Please enter a valid email address.");
+      return;
+    }
+
+    if (authMode === "register") {
+      if (authName.trim().length < 2) {
+        setAuthError("Please enter your full name.");
+        return;
+      }
+      if (authPassword.length < 8) {
+        setAuthError("Password must be at least 8 characters.");
+        return;
+      }
+    } else if (!authPassword) {
+      setAuthError("Please enter your password.");
+      return;
+    }
+
+    setAuthPending(true);
+    try {
+      const endpoint =
+        authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+      const localSavedSlugs = readSavedSlugs();
+      const body =
+        authMode === "register"
+          ? {
+              name: authName.trim(),
+              email: trimmedEmail,
+              password: authPassword,
+              fields: ["tech"],
+              rolePreference: "both",
+              subscribeAlerts: true,
+              localSavedSlugs,
+            }
+          : {
+              email: trimmedEmail,
+              password: authPassword,
+              localSavedSlugs,
+            };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      const payload = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        user?: PublicUserProfile;
+      };
+
+      if (!res.ok || !payload.ok || !payload.user) {
+        setAuthError(
+          payload.error || "Could not sign in right now. Please try again.",
+        );
+        return;
+      }
+
+      replaceSavedSlugs(payload.user.savedJobs.map((item) => item.slug));
+      window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+      setJustAuthenticated(true);
+      router.refresh();
+    } catch {
+      setAuthError("Network error while connecting. Please try again.");
+    } finally {
+      setAuthPending(false);
+    }
+  };
 
   const handleCopyUpi = async () => {
     if (!upiId) return;
@@ -197,7 +286,28 @@ export function ProUpgradeModal({
           </p>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
+          {/* 3-Step Indicator */}
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[11px] font-medium text-[#64748B]">
+            <span
+              className={
+                !authenticated ? "font-semibold text-[#4F46E5]" : "text-[#16A34A]"
+              }
+            >
+              1. {authenticated ? "Account Ready ✓" : "Create Account"}
+            </span>
+            <span aria-hidden="true">→</span>
+            <span
+              className={
+                authenticated ? "font-semibold text-[#4F46E5]" : undefined
+              }
+            >
+              2. Pay UPI &amp; UTR
+            </span>
+            <span aria-hidden="true">→</span>
+            <span>3. Connect Telegram</span>
+          </div>
+
           {/* Plan Selector */}
           <div className="grid gap-3 sm:grid-cols-2">
             {(["pro_1m", "pro_3m"] as const).map((planId) => {
@@ -242,154 +352,258 @@ export function ProUpgradeModal({
             })}
           </div>
 
-          {/* UPI QR + Mobile App Pay */}
-          <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5">
-            <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-              <div className="flex shrink-0 flex-col items-center rounded-xl border border-[#E2E8F0] bg-white p-3 shadow-xs">
-                {upiId ? (
-                  <QRCodeSVG
-                    value={upiUri}
-                    size={148}
-                    level="M"
-                    includeMargin={false}
-                  />
-                ) : (
-                  <div className="flex h-[148px] w-[148px] items-center justify-center text-center text-xs text-[#64748B]">
-                    Set NEXT_PUBLIC_UPI_ID in .env.local
-                  </div>
-                )}
-                <span className="mt-2 text-[11px] font-medium text-[#475569]">
-                  Scan with any UPI app
-                </span>
-              </div>
-
-              <div className="min-w-0 flex-1 space-y-3 text-center sm:text-left">
+          {!authenticated ? (
+            <form
+              onSubmit={handleQuickAuth}
+              className="space-y-3 rounded-2xl border border-indigo-200 bg-[#F8FAFC] p-4"
+              noValidate
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#4F46E5]">
-                    <Crown aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>
-                      Pay ₹{activePlan.amount}.00 to {upiName}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[#475569]">
-                    Scan the QR using GPay, PhonePe, Paytm, or BHIM, or tap the
-                    button below on mobile.
+                  <p className="text-sm font-semibold text-[#0F172A]">
+                    {authMode === "register"
+                      ? "Step 1: Create your HingeOut account (15 sec)"
+                      : "Step 1: Sign in to your HingeOut account"}
+                  </p>
+                  <p className="text-xs text-[#475569]">
+                    We link your Pro pass &amp; Telegram alerts to this account
+                    before UPI payment.
                   </p>
                 </div>
-
-                {upiId ? (
-                  <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                    <code className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A]">
-                      {upiId}
-                    </code>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleCopyUpi}
-                    >
-                      {copiedUpi ? (
-                        <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#16A34A]" />
-                      ) : (
-                        <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-                      )}
-                      <span>{copiedUpi ? "Copied" : "Copy UPI ID"}</span>
-                    </Button>
-                  </div>
-                ) : null}
-
-                {upiId ? (
-                  <div>
-                    <a
-                      href={upiUri}
-                      className={buttonStyles({
-                        variant: "softPrimary",
-                        size: "sm",
-                      })}
-                    >
-                      <Smartphone aria-hidden="true" className="h-3.5 w-3.5" />
-                      <span>Pay ₹{activePlan.amount} via UPI App</span>
-                      <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                ) : null}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode((prev) =>
+                      prev === "register" ? "login" : "register",
+                    );
+                    setAuthError(undefined);
+                  }}
+                  className="cursor-pointer text-xs font-semibold text-[#4F46E5] underline underline-offset-4 hover:text-[#4338CA]"
+                >
+                  {authMode === "register"
+                    ? "Already have an account? Sign in"
+                    : "New here? Create account"}
+                </button>
               </div>
-            </div>
-          </div>
 
-          {/* UTR Submission Form */}
-          {isLoggedIn ? (
-            <form onSubmit={handleSubmitUtr} className="space-y-3" noValidate>
-              <Input
-                id="pro-utr-input"
-                name="utr"
-                type="text"
-                inputMode="numeric"
-                maxLength={12}
-                label="Enter 12-digit UPI Transaction ID (UTR)"
-                placeholder="e.g. 432198765432"
-                hint="Find the 12-digit UTR / UPI Ref No. in your payment receipt."
-                value={utr}
-                onChange={(e) => {
-                  const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 12);
-                  setUtr(digitsOnly);
-                  if (utrError) setUtrError(undefined);
-                  if (serverError) setServerError(undefined);
-                }}
-                error={utrError}
-                required
-              />
+              {authMode === "register" ? (
+                <Input
+                  id="pro-auth-name"
+                  type="text"
+                  label="Full name"
+                  placeholder="Aarav Sharma"
+                  value={authName}
+                  onChange={(e) => {
+                    setAuthName(e.target.value);
+                    if (authError) setAuthError(undefined);
+                  }}
+                  required
+                />
+              ) : null}
 
-              {serverError ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  id="pro-auth-email"
+                  type="email"
+                  label="Email address"
+                  placeholder="you@college.edu"
+                  value={authEmail}
+                  onChange={(e) => {
+                    setAuthEmail(e.target.value);
+                    if (authError) setAuthError(undefined);
+                  }}
+                  required
+                />
+                <Input
+                  id="pro-auth-password"
+                  type="password"
+                  label={
+                    authMode === "register"
+                      ? "Create password (min 8 chars)"
+                      : "Password"
+                  }
+                  placeholder="••••••••"
+                  value={authPassword}
+                  onChange={(e) => {
+                    setAuthPassword(e.target.value);
+                    if (authError) setAuthError(undefined);
+                  }}
+                  required
+                />
+              </div>
+
+              {authError ? (
                 <p
                   role="alert"
-                  className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
+                  className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2 text-xs font-medium text-[#DC2626]"
                 >
-                  {serverError}
+                  {authError}
                 </p>
               ) : null}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#475569]">
-                  <ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#16A34A]" />
-                  <span>Manual verification within 1–2 hours</span>
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                {authMode === "login" ? (
+                  <Link
+                    href="/forgot-password"
+                    onClick={onClose}
+                    className="text-xs font-medium text-[#4F46E5] hover:text-[#4338CA] hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                ) : (
+                  <span />
+                )}
                 <Button
                   type="submit"
                   variant="primary"
                   size="md"
-                  disabled={submitting}
+                  disabled={authPending}
                 >
-                  {submitting ? "Submitting UTR..." : "Submit UTR"}
+                  <span>
+                    {authPending
+                      ? "Continuing..."
+                      : authMode === "register"
+                        ? `Create Account & Pay ₹${activePlan.amount}`
+                        : `Sign In & Pay ₹${activePlan.amount}`}
+                  </span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Button>
               </div>
             </form>
           ) : (
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-center">
-              <p className="text-sm font-medium text-[#0F172A]">
-                Create a free account (or sign in) first so we can link your Pro
-                pass and Telegram alerts.
-              </p>
-              <div className="mt-3 flex flex-wrap justify-center gap-2">
-                <Link
-                  href={`/login?mode=register&next=${encodeURIComponent(
-                    effectiveRedirectPath,
-                  )}`}
-                  onClick={onClose}
-                  className={buttonStyles({ variant: "primary", size: "sm" })}
-                >
-                  Create Account (30 sec)
-                </Link>
-                <Link
-                  href={`/login?next=${encodeURIComponent(
-                    effectiveRedirectPath,
-                  )}`}
-                  onClick={onClose}
-                  className={buttonStyles({ variant: "outline", size: "sm" })}
-                >
-                  Sign In
-                </Link>
+            <>
+              {/* UPI QR + Mobile App Pay */}
+              <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5">
+                <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+                  <div className="flex shrink-0 flex-col items-center rounded-xl border border-[#E2E8F0] bg-white p-3 shadow-xs">
+                    {upiId ? (
+                      <QRCodeSVG
+                        value={upiUri}
+                        size={140}
+                        level="M"
+                        includeMargin={false}
+                      />
+                    ) : (
+                      <div className="flex h-[140px] w-[140px] items-center justify-center text-center text-xs text-[#64748B]">
+                        Set NEXT_PUBLIC_UPI_ID in .env.local
+                      </div>
+                    )}
+                    <span className="mt-2 text-[11px] font-medium text-[#475569]">
+                      Scan with any UPI app
+                    </span>
+                  </div>
+
+                  <div className="min-w-0 flex-1 space-y-3 text-center sm:text-left">
+                    <div>
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#4F46E5]">
+                        <Crown aria-hidden="true" className="h-3.5 w-3.5" />
+                        <span>
+                          Pay ₹{activePlan.amount}.00 to {upiName}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-[#475569]">
+                        Scan the QR using GPay, PhonePe, Paytm, or BHIM, or tap
+                        the button below on mobile.
+                      </p>
+                    </div>
+
+                    {upiId ? (
+                      <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                        <code className="rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A]">
+                          {upiId}
+                        </code>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleCopyUpi}
+                        >
+                          {copiedUpi ? (
+                            <Check
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5 text-[#16A34A]"
+                            />
+                          ) : (
+                            <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                          )}
+                          <span>{copiedUpi ? "Copied" : "Copy UPI ID"}</span>
+                        </Button>
+                      </div>
+                    ) : null}
+
+                    {upiId ? (
+                      <div>
+                        <a
+                          href={upiUri}
+                          className={buttonStyles({
+                            variant: "softPrimary",
+                            size: "sm",
+                          })}
+                        >
+                          <Smartphone aria-hidden="true" className="h-3.5 w-3.5" />
+                          <span>Pay ₹{activePlan.amount} via UPI App</span>
+                          <ExternalLink
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5"
+                          />
+                        </a>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
               </div>
-            </div>
+
+              {/* UTR Submission Form */}
+              <form onSubmit={handleSubmitUtr} className="space-y-3" noValidate>
+                <Input
+                  id="pro-utr-input"
+                  name="utr"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={12}
+                  label="Enter 12-digit UPI Transaction ID (UTR)"
+                  placeholder="e.g. 432198765432"
+                  hint="Find the 12-digit UTR / UPI Ref No. in your payment receipt."
+                  value={utr}
+                  onChange={(e) => {
+                    const digitsOnly = e.target.value
+                      .replace(/\D/g, "")
+                      .slice(0, 12);
+                    setUtr(digitsOnly);
+                    if (utrError) setUtrError(undefined);
+                    if (serverError) setServerError(undefined);
+                  }}
+                  error={utrError}
+                  required
+                />
+
+                {serverError ? (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
+                  >
+                    {serverError}
+                  </p>
+                ) : null}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-[#475569]">
+                    <ShieldCheck
+                      aria-hidden="true"
+                      className="h-4 w-4 text-[#16A34A]"
+                    />
+                    <span>Manual verification within 1–2 hours</span>
+                  </span>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="md"
+                    disabled={submitting}
+                  >
+                    {submitting ? "Submitting UTR..." : "Submit UTR"}
+                  </Button>
+                </div>
+              </form>
+            </>
           )}
 
           <p className="border-t border-[#F1F5F9] pt-3 text-center text-xs text-[#64748B]">

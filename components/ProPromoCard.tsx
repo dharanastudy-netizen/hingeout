@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowRight, Bell, Crown, Send, Sparkles } from "lucide-react";
+import { ArrowRight, Crown, Send, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ProUpgradeModal } from "@/components/ProUpgradeModal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 
-export type ProPromoVariant = "headerPill" | "heroNudge" | "sidebar" | "banner";
+export type ProPromoVariant = "headerPill" | "sidebar" | "banner" | "stickyBottom";
 
 interface ProPromoCardProps {
   variant: ProPromoVariant;
@@ -23,6 +23,7 @@ export function ProPromoCard({
   company,
 }: ProPromoCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   const modal = (
     <ProUpgradeModal
@@ -46,13 +47,13 @@ export function ProPromoCard({
           </span>
           <span className="min-w-0">
             <span className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-              <span>Get Instant Telegram Alerts</span>
+              <span>Apply First on Telegram</span>
               <Badge variant="primary" className="px-1.5 py-0 text-[10px]">
                 ₹99
               </Badge>
             </span>
             <span className="block text-[11px] text-[#475569]">
-              HingedOut Pro • Apply before 4,000 others
+              Beat 4,000+ applicants • Get alerts in 30 min
             </span>
           </span>
           <ArrowRight
@@ -60,34 +61,6 @@ export function ProPromoCard({
             className="h-4 w-4 shrink-0 text-[#4F46E5] transition-transform group-hover:translate-x-0.5"
           />
         </button>
-        {modal}
-      </>
-    );
-  }
-
-  if (variant === "heroNudge") {
-    return (
-      <>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-[#EEF2FF]/50 px-3.5 py-2.5 text-xs">
-          <div className="flex items-center gap-2 text-[#334155]">
-            <Bell aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#4F46E5]" />
-            <span>
-              Want off-campus roles like this delivered to your{" "}
-              <strong className="font-semibold text-[#0F172A]">
-                Telegram in 1-to-1 DMs
-              </strong>{" "}
-              within minutes?
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[#4F46E5] transition hover:text-[#4338CA]"
-          >
-            <span>Get HingedOut Pro (₹99)</span>
-            <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-          </button>
-        </div>
         {modal}
       </>
     );
@@ -103,16 +76,16 @@ export function ProPromoCard({
               HingedOut Pro
             </Badge>
             <span className="text-xs font-semibold text-[#4F46E5]">
-              From ₹99
+              One-time ₹99
             </span>
           </div>
 
           <h2 className="mt-3 text-base font-semibold text-[#0F172A]">
-            Apply first via 1-to-1 Telegram alerts
+            Be in the first 30 applicants, not #4,000
           </h2>
           <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
             Get verified off-campus openings, Pro-only links, and direct HR
-            contacts sent straight to your Telegram before crowd hits.
+            emails in 1-to-1 Telegram DMs before LinkedIn gets crowded.
           </p>
 
           <div className="mt-4 space-y-2">
@@ -123,7 +96,7 @@ export function ProPromoCard({
               onClick={() => setModalOpen(true)}
             >
               <Send aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Unlock Telegram Alerts — ₹99</span>
+              <span>Get Early Alerts — ₹99</span>
             </Button>
             <Link
               href="/pro"
@@ -139,6 +112,82 @@ export function ProPromoCard({
     );
   }
 
+  if (variant === "stickyBottom") {
+    if (dismissed && !modalOpen) {
+      return null;
+    }
+
+    return (
+      <>
+        {!dismissed ? (
+          <div
+            role="region"
+            aria-label="HingedOut Pro early job alerts"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-indigo-200 bg-white/95 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.14)] backdrop-blur-md"
+          >
+            <div className="mx-auto flex max-w-6xl items-center justify-between gap-2.5 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4F46E5] sm:flex">
+                  <Crown aria-hidden="true" className="h-4.5 w-4.5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-flex max-w-full items-center truncate rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold text-[#4F46E5]">
+                      <span className="sm:hidden">30m early • Beat 4k+</span>
+                      <span className="hidden sm:inline">
+                        Apply in first 30 min • Beat 4,000+ crowd
+                      </span>
+                    </span>
+                    <span className="hidden text-[11px] font-medium text-[#64748B] md:inline">
+                      One-time ₹99 pass
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs font-semibold text-[#0F172A] sm:text-sm">
+                    <span className="sm:hidden">
+                      Telegram alerts &amp; HR
+                    </span>
+                    <span className="hidden sm:inline">
+                      Get off-campus alerts &amp; direct HR contacts 1-to-1 on
+                      Telegram
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setModalOpen(true)}
+                  className="whitespace-nowrap shadow-xs"
+                >
+                  <Send
+                    aria-hidden="true"
+                    className="hidden h-3.5 w-3.5 sm:inline"
+                  />
+                  <span className="sm:hidden">Get Pro ₹99</span>
+                  <span className="hidden sm:inline">
+                    Get Early Alerts — ₹99
+                  </span>
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setDismissed(true)}
+                  aria-label="Dismiss HingedOut Pro bar"
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#64748B] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                >
+                  <X aria-hidden="true" className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+        {modal}
+      </>
+    );
+  }
+
   return (
     <>
       <div className="mt-8 rounded-xl border border-indigo-200 bg-gradient-to-r from-[#EEF2FF]/80 via-white to-[#F8FAFC] p-4 sm:p-5">
@@ -146,14 +195,15 @@ export function ProPromoCard({
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4F46E5]">
               <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>HingedOut Pro • One-time pass</span>
+              <span>HingedOut Pro • Apply before the crowd</span>
             </div>
             <p className="mt-1 text-sm font-semibold text-[#0F172A]">
-              Never miss the next {company ? `${company} or ` : ""}fresher drive
+              Want {company ? `${company} & ` : ""}off-campus drives 30 min
+              early on Telegram?
             </p>
             <p className="mt-0.5 text-xs text-[#475569]">
-              Instant 1-to-1 Telegram alerts + direct HR contacts &amp; Referral
-              Cold-DM templates from ₹99.
+              Get 1-to-1 Telegram alerts + direct HR contacts &amp; Referral
+              Cold-DM templates from ₹99 one-time.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -163,7 +213,7 @@ export function ProPromoCard({
               onClick={() => setModalOpen(true)}
             >
               <Crown aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Get Pro (₹99)</span>
+              <span>Get Early Alerts — ₹99</span>
             </Button>
             <Link
               href="/pro"

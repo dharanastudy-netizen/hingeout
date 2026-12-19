@@ -171,7 +171,13 @@ export default async function JobDetailPage({
   );
 
   return (
-    <div className="bg-[#F8FAFC] py-8 sm:py-12">
+    <div
+      className={
+        !userIsPro
+          ? "bg-[#F8FAFC] pt-8 pb-24 sm:pt-12 sm:pb-24"
+          : "bg-[#F8FAFC] py-8 sm:py-12"
+      }
+    >
       <JobPageTracker slug={job.slug} />
       <script
         type="application/ld+json"
@@ -415,14 +421,6 @@ export default async function JobDetailPage({
               </span>
             ) : null}
           </div>
-
-          {!job.locked && !userIsPro ? (
-            <ProPromoCard
-              variant="heroNudge"
-              isLoggedIn={Boolean(user)}
-              loginRedirectPath={`/jobs/${job.slug}`}
-            />
-          ) : null}
         </header>
 
         {/* 2-Column Job Content + Action Sidebar */}
@@ -657,6 +655,14 @@ export default async function JobDetailPage({
           </section>
         ) : null}
       </article>
+
+      {!userIsPro ? (
+        <ProPromoCard
+          variant="stickyBottom"
+          isLoggedIn={Boolean(user)}
+          loginRedirectPath={`/jobs/${job.slug}`}
+        />
+      ) : null}
     </div>
   );
 }
