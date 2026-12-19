@@ -20,6 +20,7 @@ import { JobCard } from "@/components/JobCard";
 import { JobLockedCta } from "@/components/JobLockedCta";
 import { JobNewsletterPrompt } from "@/components/JobNewsletterPrompt";
 import { JobPageTracker } from "@/components/JobPageTracker";
+import { ProPromoCard } from "@/components/ProPromoCard";
 import { SaveJobButton } from "@/components/SaveJobButton";
 import { ShareButtons } from "@/components/ShareButtons";
 import { TrackedApplyLink } from "@/components/TrackedApplyLink";
@@ -38,7 +39,7 @@ import {
   getAllJobsFromStore,
   getJobByIdOrSlugFromStore,
 } from "@/lib/jobs-store";
-import { sanitizeJobForUser } from "@/lib/pro";
+import { isUserPro, sanitizeJobForUser } from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -90,6 +91,7 @@ export default async function JobDetailPage({
   if (!rawJob) notFound();
 
   const job = sanitizeJobForUser(rawJob, user);
+  const userIsPro = isUserPro(user);
   const expired = isJobExpired(job);
   const canonicalUrl = getCanonicalUrl(`/jobs/${job.slug}`);
   const category = getJobCategory(job);
@@ -413,6 +415,14 @@ export default async function JobDetailPage({
               </span>
             ) : null}
           </div>
+
+          {!job.locked && !userIsPro ? (
+            <ProPromoCard
+              variant="heroNudge"
+              isLoggedIn={Boolean(user)}
+              loginRedirectPath={`/jobs/${job.slug}`}
+            />
+          ) : null}
         </header>
 
         {/* 2-Column Job Content + Action Sidebar */}
@@ -509,6 +519,15 @@ export default async function JobDetailPage({
                   </div>
                 </div>
               ) : null}
+
+              {!job.locked && !userIsPro ? (
+                <ProPromoCard
+                  variant="banner"
+                  isLoggedIn={Boolean(user)}
+                  loginRedirectPath={`/jobs/${job.slug}`}
+                  company={job.company}
+                />
+              ) : null}
             </section>
           </div>
 
@@ -574,6 +593,14 @@ export default async function JobDetailPage({
                 See all roles at {job.company}
               </Link>
             </section>
+
+            {!userIsPro ? (
+              <ProPromoCard
+                variant="sidebar"
+                isLoggedIn={Boolean(user)}
+                loginRedirectPath={`/jobs/${job.slug}`}
+              />
+            ) : null}
 
             <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
               <h2 className="text-base font-semibold text-[#0F172A]">

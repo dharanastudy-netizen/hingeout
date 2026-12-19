@@ -2,12 +2,13 @@ import { Briefcase } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { JobsExplorer } from "@/components/JobsExplorer";
+import { ProPromoCard } from "@/components/ProPromoCard";
 import { Badge } from "@/components/ui/Badge";
 import { JobCardSkeleton } from "@/components/ui/Skeleton";
 import { isJobExpired } from "@/data/jobs";
 import { getAuthenticatedUser } from "@/lib/admin-auth";
 import { getAllJobsFromStore } from "@/lib/jobs-store";
-import { sanitizeJobForUser } from "@/lib/pro";
+import { isUserPro, sanitizeJobForUser } from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +45,7 @@ export default async function JobsPage() {
     getAuthenticatedUser(),
   ]);
   const allJobs = rawJobs.map((job) => sanitizeJobForUser(job, user));
+  const userIsPro = isUserPro(user);
   const activeCount = allJobs.filter((job) => !isJobExpired(job)).length;
 
   return (
@@ -64,6 +66,16 @@ export default async function JobsPage() {
               portals.
             </p>
           </div>
+
+          {!userIsPro ? (
+            <div className="shrink-0">
+              <ProPromoCard
+                variant="headerPill"
+                isLoggedIn={Boolean(user)}
+                loginRedirectPath="/jobs"
+              />
+            </div>
+          ) : null}
         </header>
 
         <Suspense fallback={<JobsExplorerSkeleton />}>
