@@ -3,7 +3,7 @@ import { ProLandingClient } from "@/components/ProLandingClient";
 import { formatJobDate } from "@/data/jobs";
 import { getAuthenticatedUser } from "@/lib/admin-auth";
 import { getAllJobsFromStore } from "@/lib/jobs-store";
-import { isUserPro } from "@/lib/pro";
+import { isProPlanId, isUserPro } from "@/lib/pro";
 import { getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -17,13 +17,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ProPage() {
-  const [user, allJobs] = await Promise.all([
+export default async function ProPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ upgrade?: string; plan?: string }>;
+}) {
+  const [user, allJobs, resolvedParams] = await Promise.all([
     getAuthenticatedUser(),
     getAllJobsFromStore(),
+    searchParams,
   ]);
 
   const proActive = isUserPro(user);
+  const initialPlan = isProPlanId(resolvedParams.plan)
+    ? resolvedParams.plan
+    : "pro_3m";
+  const autoOpenModal = resolvedParams.upgrade === "1" && !proActive;
   const proExpiresAtFormatted =
     proActive && user?.proExpiresAt
       ? formatJobDate(user.proExpiresAt.slice(0, 10))
@@ -45,6 +54,8 @@ export default async function ProPage() {
       isProActive={proActive}
       proExpiresAtFormatted={proExpiresAtFormatted}
       proofJobs={proofJobs}
+      autoOpenModal={autoOpenModal}
+      initialPlan={initialPlan}
     />
   );
 }

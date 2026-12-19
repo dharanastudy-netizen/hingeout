@@ -99,6 +99,8 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     ok: true,
     payment: created.payment,
+    telegramStartId: user.mongoId || user.id,
+    telegramConnected: Boolean(user.telegramChatId),
     message:
       "Payment received for verification! Your Pro access will be activated within 1–2 hours.",
   });

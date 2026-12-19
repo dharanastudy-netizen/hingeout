@@ -6,6 +6,7 @@ import {
   Copy,
   Crown,
   ExternalLink,
+  Send,
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
@@ -45,6 +46,13 @@ export function ProUpgradeModal({
   const [utrError, setUtrError] = useState<string | undefined>();
   const [serverError, setServerError] = useState<string | undefined>();
   const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
+  const [telegramConnectInfo, setTelegramConnectInfo] = useState<{
+    startId: string;
+    connected: boolean;
+  } | null>(null);
+
+  const botUsername =
+    process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.trim() || "HingedOutProBot";
 
   const upiId = process.env.NEXT_PUBLIC_UPI_ID?.trim() || "";
   const upiName = process.env.NEXT_PUBLIC_UPI_NAME?.trim() || "HingeOut";
@@ -91,6 +99,8 @@ export function ProUpgradeModal({
         ok?: boolean;
         error?: string;
         message?: string;
+        telegramStartId?: string;
+        telegramConnected?: boolean;
       };
 
       if (!res.ok || !payload.ok) {
@@ -104,6 +114,12 @@ export function ProUpgradeModal({
         payload.message ||
           "Payment received for verification! Your Pro access will be activated within 1–2 hours.",
       );
+      if (payload.telegramStartId) {
+        setTelegramConnectInfo({
+          startId: payload.telegramStartId,
+          connected: Boolean(payload.telegramConnected),
+        });
+      }
       setUtr("");
     } catch {
       setServerError("Network error while submitting UTR. Please try again.");
@@ -131,15 +147,43 @@ export function ProUpgradeModal({
           <p className="mx-auto max-w-md rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm font-medium text-[#15803D]">
             {submittedMessage}
           </p>
+          {telegramConnectInfo && !telegramConnectInfo.connected ? (
+            <div className="mx-auto max-w-md rounded-xl border border-indigo-200 bg-[#EEF2FF]/70 p-4 text-left">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#4F46E5]">
+                Next Step (10 Seconds)
+              </p>
+              <p className="mt-1 text-sm font-semibold text-[#0F172A]">
+                Connect Telegram Bot Now
+              </p>
+              <p className="mt-1 text-xs text-[#475569]">
+                Tap below and press <strong>Start</strong> in Telegram so you get
+                an instant DM the second your Pro pass is approved.
+              </p>
+              <div className="mt-3">
+                <a
+                  href={`https://t.me/${botUsername}?start=${encodeURIComponent(
+                    telegramConnectInfo.startId,
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonStyles({ variant: "primary", size: "sm" })}
+                >
+                  <Send aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Connect @{botUsername}</span>
+                  <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+          ) : null}
           <div className="flex flex-wrap justify-center gap-2.5 pt-2">
             <Link
               href="/account"
               onClick={onClose}
-              className={buttonStyles({ variant: "primary", size: "md" })}
+              className={buttonStyles({ variant: "outline", size: "md" })}
             >
               Go to My Account
             </Link>
-            <Button variant="outline" size="md" onClick={onClose}>
+            <Button variant="ghost" size="md" onClick={onClose}>
               Done
             </Button>
           </div>
@@ -317,15 +361,25 @@ export function ProUpgradeModal({
           ) : (
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-center">
               <p className="text-sm font-medium text-[#0F172A]">
-                Sign in first so we can link your Pro pass to your account.
+                Create a free account (or sign in) first so we can link your Pro
+                pass and Telegram alerts.
               </p>
-              <div className="mt-3 flex justify-center gap-2">
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
                 <Link
-                  href={`/login?next=${encodeURIComponent(loginRedirectPath)}`}
+                  href={`/login?mode=register&next=${encodeURIComponent(
+                    loginRedirectPath,
+                  )}`}
                   onClick={onClose}
                   className={buttonStyles({ variant: "primary", size: "sm" })}
                 >
-                  Sign In / Create Account
+                  Create Account (30 sec)
+                </Link>
+                <Link
+                  href={`/login?next=${encodeURIComponent(loginRedirectPath)}`}
+                  onClick={onClose}
+                  className={buttonStyles({ variant: "outline", size: "sm" })}
+                >
+                  Sign In
                 </Link>
               </div>
             </div>

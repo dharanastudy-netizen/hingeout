@@ -40,6 +40,8 @@ interface ProLandingClientProps {
   isProActive: boolean;
   proExpiresAtFormatted: string | null;
   proofJobs: ProProofJob[];
+  autoOpenModal?: boolean;
+  initialPlan?: ProPlanId;
 }
 
 export function ProLandingClient({
@@ -47,9 +49,11 @@ export function ProLandingClient({
   isProActive,
   proExpiresAtFormatted,
   proofJobs,
+  autoOpenModal = false,
+  initialPlan = "pro_3m",
 }: ProLandingClientProps) {
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<ProPlanId>("pro_3m");
+  const [modalOpen, setModalOpen] = useState(autoOpenModal);
+  const [selectedPlan, setSelectedPlan] = useState<ProPlanId>(initialPlan);
 
   const openModalForPlan = (planId: ProPlanId) => {
     setSelectedPlan(planId);
@@ -428,11 +432,12 @@ export function ProLandingClient({
       </section>
 
       <ProUpgradeModal
+        key={selectedPlan}
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         initialPlan={selectedPlan}
         isLoggedIn={isLoggedIn}
-        loginRedirectPath="/pro"
+        loginRedirectPath={`/pro?upgrade=1&plan=${selectedPlan}`}
       />
     </div>
   );

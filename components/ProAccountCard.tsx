@@ -40,11 +40,11 @@ export function ProAccountCard({
 
   const proActive = isUserPro(user);
   const botUsername =
-    process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.trim() || "";
+    process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.trim() || "HingedOutProBot";
   const telegramStartId = user.mongoId || user.id;
-  const telegramConnectUrl = botUsername
-    ? `https://t.me/${botUsername}?start=${encodeURIComponent(telegramStartId)}`
-    : "";
+  const telegramConnectUrl = `https://t.me/${botUsername}?start=${encodeURIComponent(
+    telegramStartId,
+  )}`;
 
   const latestPending = recentPayments.find((p) => p.status === "pending");
   const latestRejected =
@@ -101,11 +101,33 @@ export function ProAccountCard({
               </p>
 
               {latestPending ? (
-                <p className="mt-2 text-xs font-medium text-[#4F46E5]">
-                  Payment received for verification (₹{latestPending.amount} •
-                  UTR {latestPending.utr}). Pro access will be activated within
-                  1–2 hours.
-                </p>
+                <div className="mt-3 space-y-2">
+                  <p className="text-xs font-medium text-[#4F46E5]">
+                    Payment received for verification (₹{latestPending.amount} •
+                    UTR {latestPending.utr}). Pro access will be activated
+                    within 1–2 hours.
+                  </p>
+                  {!user.telegramChatId ? (
+                    <a
+                      href={telegramConnectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonStyles({ variant: "outline", size: "sm" })}
+                    >
+                      <Send aria-hidden="true" className="h-3.5 w-3.5 text-[#4F46E5]" />
+                      <span>Connect Telegram Bot While Waiting</span>
+                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </a>
+                  ) : (
+                    <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#16A34A]">
+                      <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                      <span>
+                        Telegram connected — you&apos;ll get an instant DM on
+                        approval.
+                      </span>
+                    </p>
+                  )}
+                </div>
               ) : latestRejected ? (
                 <p className="mt-2 text-xs font-medium text-[#DC2626]">
                   Your recent UTR submission ({latestRejected.utr}) could not be
