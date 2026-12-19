@@ -1152,6 +1152,7 @@ export async function rejectPaymentInMongo(paymentId: string): Promise<{
   ok: boolean;
   error?: string;
   payment?: MongoPaymentRecord;
+  user?: StoredUserRecord;
 }> {
   try {
     if (!ObjectId.isValid(paymentId)) {
@@ -1161,6 +1162,7 @@ export async function rejectPaymentInMongo(paymentId: string): Promise<{
     if (!db) return { ok: false, error: "Database unavailable." };
 
     const paymentsCol = db.collection<MongoPaymentRecord>("payments");
+    const usersCol = db.collection<StoredUserRecord>("users");
     const paymentDoc = await paymentsCol.findOne({
       _id: new ObjectId(paymentId),
     });
@@ -1182,9 +1184,15 @@ export async function rejectPaymentInMongo(paymentId: string): Promise<{
       { returnDocument: "after" },
     );
 
+    const userFilter = ObjectId.isValid(paymentDoc.userId)
+      ? { _id: new ObjectId(paymentDoc.userId) }
+      : { email: paymentDoc.userEmail };
+    const userDoc = await usersCol.findOne(userFilter);
+
     return {
       ok: true,
       payment: updated ? normalizePayment(updated) : undefined,
+      user: userDoc ? normalizeMongoUser(userDoc) : undefined,
     };
   } catch (error) {
     console.error("[mongodb] Failed to reject payment:", error);

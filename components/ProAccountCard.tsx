@@ -108,16 +108,23 @@ export function ProAccountCard({
                     within 1–2 hours.
                   </p>
                   {!user.telegramChatId ? (
-                    <a
-                      href={telegramConnectUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonStyles({ variant: "outline", size: "sm" })}
-                    >
-                      <Send aria-hidden="true" className="h-3.5 w-3.5 text-[#4F46E5]" />
-                      <span>Connect Telegram Bot While Waiting</span>
-                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                    </a>
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-medium text-[#0F172A]">
+                        Important: Connect Telegram now so you receive your
+                        activation update and Pro job notifications once your
+                        UTR is approved.
+                      </p>
+                      <a
+                        href={telegramConnectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={buttonStyles({ variant: "outline", size: "sm" })}
+                      >
+                        <Send aria-hidden="true" className="h-3.5 w-3.5 text-[#4F46E5]" />
+                        <span>Connect Telegram Bot (Required for Alerts)</span>
+                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
                   ) : (
                     <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#16A34A]">
                       <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />

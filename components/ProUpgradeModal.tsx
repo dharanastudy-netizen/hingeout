@@ -150,14 +150,16 @@ export function ProUpgradeModal({
           {telegramConnectInfo && !telegramConnectInfo.connected ? (
             <div className="mx-auto max-w-md rounded-xl border border-indigo-200 bg-[#EEF2FF]/70 p-4 text-left">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#4F46E5]">
-                Next Step (10 Seconds)
+                Important — Required to Receive Notifications
               </p>
               <p className="mt-1 text-sm font-semibold text-[#0F172A]">
                 Connect Telegram Bot Now
               </p>
               <p className="mt-1 text-xs text-[#475569]">
-                Tap below and press <strong>Start</strong> in Telegram so you get
-                an instant DM the second your Pro pass is approved.
+                Without connecting Telegram, we cannot send your instant 1-to-1
+                job alerts or payment approval updates. Tap below and press{" "}
+                <strong>Start</strong> in Telegram (alerts begin as soon as your
+                UTR is verified &amp; approved).
               </p>
               <div className="mt-3">
                 <a

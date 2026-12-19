@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { NextRequest, NextResponse } from "next/server";
 import { connectUserTelegramInMongo } from "@/lib/mongodb";
+import { isUserPro } from "@/lib/pro";
 import { sendTelegramMessage } from "@/lib/telegram";
 
 export async function POST(request: NextRequest) {
@@ -35,10 +36,10 @@ export async function POST(request: NextRequest) {
       if (ObjectId.isValid(userId)) {
         const updatedUser = await connectUserTelegramInMongo(userId, chatId);
         if (updatedUser) {
-          await sendTelegramMessage(
-            chatId,
-            "You're connected! You'll now receive instant HingedOut Pro job alerts right here.",
-          );
+          const replyText = isUserPro(updatedUser)
+            ? "You're connected! You'll now receive instant HingedOut Pro job alerts right here."
+            : "Your Telegram is linked! Once your HingedOut Pro payment (12-digit UTR) is verified & approved, you'll receive an activation message and instant job alerts right here.";
+          await sendTelegramMessage(chatId, replyText);
         } else {
           await sendTelegramMessage(
             chatId,
