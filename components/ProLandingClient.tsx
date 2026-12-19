@@ -24,6 +24,7 @@ import {
   PRO_PLANS,
   type ProPlanId,
 } from "@/lib/pro";
+import { SITE_CONFIG } from "@/lib/site";
 
 export interface ProProofJob {
   id: string;
@@ -427,6 +428,16 @@ export function ProLandingClient({
 
           <p className="mt-5 text-center text-xs text-[#64748B]">
             {PRO_PAYMENT_DISCLAIMER}
+          </p>
+          <p className="mt-2 text-center text-xs text-[#64748B]">
+            In any case or query, write to us on{" "}
+            <a
+              href={`mailto:${SITE_CONFIG.contactEmail}`}
+              className="font-semibold text-[#4F46E5] hover:underline"
+            >
+              {SITE_CONFIG.contactEmail}
+            </a>
+            .
           </p>
         </div>
       </section>

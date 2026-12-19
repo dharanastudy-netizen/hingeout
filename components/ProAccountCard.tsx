@@ -1,26 +1,26 @@
 "use client";
 
 import {
-  ArrowUpRight,
   Check,
   CheckCircle2,
   Copy,
   Crown,
   FileText,
-  Lock,
   Send,
   Sparkles,
   Unplug,
 } from "lucide-react";
 import { useState } from "react";
 import { ProUpgradeModal } from "@/components/ProUpgradeModal";
+import { TelegramConnectActions } from "@/components/TelegramConnectActions";
 import { Badge } from "@/components/ui/Badge";
-import { Button, buttonStyles } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { formatJobDate } from "@/data/jobs";
 import type { PublicUserProfile } from "@/lib/auth";
 import type { MongoPaymentRecord } from "@/lib/mongodb";
 import { isUserPro, REFERRAL_SWIPE_TEMPLATES } from "@/lib/pro";
+import { SITE_CONFIG } from "@/lib/site";
 
 interface ProAccountCardProps {
   user: PublicUserProfile;
@@ -42,9 +42,6 @@ export function ProAccountCard({
   const botUsername =
     process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.trim() || "HingedOutProBot";
   const telegramStartId = user.mongoId || user.id;
-  const telegramConnectUrl = `https://t.me/${botUsername}?start=${encodeURIComponent(
-    telegramStartId,
-  )}`;
 
   const latestPending = recentPayments.find((p) => p.status === "pending");
   const latestRejected =
@@ -108,22 +105,17 @@ export function ProAccountCard({
                     within 1–2 hours.
                   </p>
                   {!user.telegramChatId ? (
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       <p className="text-xs font-medium text-[#0F172A]">
                         Important: Connect Telegram now so you receive your
                         activation update and Pro job notifications once your
                         UTR is approved.
                       </p>
-                      <a
-                        href={telegramConnectUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={buttonStyles({ variant: "outline", size: "sm" })}
-                      >
-                        <Send aria-hidden="true" className="h-3.5 w-3.5 text-[#4F46E5]" />
-                        <span>Connect Telegram Bot (Required for Alerts)</span>
-                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                      </a>
+                      <TelegramConnectActions
+                        botUsername={botUsername}
+                        startId={telegramStartId}
+                        compact
+                      />
                     </div>
                   ) : (
                     <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#16A34A]">
@@ -141,6 +133,17 @@ export function ProAccountCard({
                   verified. Please double-check your 12-digit UTR and resubmit.
                 </p>
               ) : null}
+
+              <p className="mt-3 text-xs text-[#64748B]">
+                In any case or query, write to us on{" "}
+                <a
+                  href={`mailto:${SITE_CONFIG.contactEmail}`}
+                  className="font-semibold text-[#4F46E5] hover:underline"
+                >
+                  {SITE_CONFIG.contactEmail}
+                </a>
+                .
+              </p>
             </div>
 
             <div className="shrink-0">
@@ -246,24 +249,12 @@ export function ProAccountCard({
                   receive 1-to-1 Pro job alerts in under 30 minutes.
                 </p>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                {telegramConnectUrl ? (
-                  <a
-                    href={telegramConnectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonStyles({ variant: "primary", size: "sm" })}
-                  >
-                    <Send aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>Connect Telegram Bot</span>
-                    <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-                  </a>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D97706]">
-                    <Lock aria-hidden="true" className="h-3.5 w-3.5" />
-                    Set NEXT_PUBLIC_TELEGRAM_BOT_USERNAME in env
-                  </span>
-                )}
+              <div className="mt-4">
+                <TelegramConnectActions
+                  botUsername={botUsername}
+                  startId={telegramStartId}
+                  compact
+                />
               </div>
             </div>
           )}
@@ -297,6 +288,17 @@ export function ProAccountCard({
             </div>
           </div>
         </div>
+
+        <p className="border-t border-[#F1F5F9] pt-3 text-xs text-[#64748B]">
+          In any case or query, write to us on{" "}
+          <a
+            href={`mailto:${SITE_CONFIG.contactEmail}`}
+            className="font-semibold text-[#4F46E5] hover:underline"
+          >
+            {SITE_CONFIG.contactEmail}
+          </a>
+          .
+        </p>
       </section>
 
       <Modal

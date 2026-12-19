@@ -7,7 +7,6 @@ import {
   Copy,
   Crown,
   ExternalLink,
-  Send,
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
@@ -20,6 +19,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { TelegramConnectActions } from "@/components/TelegramConnectActions";
 import type { PublicUserProfile } from "@/lib/auth";
 import {
   buildUpiPaymentUri,
@@ -27,6 +27,7 @@ import {
   PRO_PLANS,
   type ProPlanId,
 } from "@/lib/pro";
+import { SITE_CONFIG } from "@/lib/site";
 import { readSavedSlugs, replaceSavedSlugs } from "@/lib/saved-jobs";
 
 export interface ProUpgradeModalProps {
@@ -254,18 +255,10 @@ export function ProUpgradeModal({
                 UTR is verified &amp; approved).
               </p>
               <div className="mt-3">
-                <a
-                  href={`https://t.me/${botUsername}?start=${encodeURIComponent(
-                    telegramConnectInfo.startId,
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonStyles({ variant: "primary", size: "sm" })}
-                >
-                  <Send aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Connect @{botUsername}</span>
-                  <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                </a>
+                <TelegramConnectActions
+                  botUsername={botUsername}
+                  startId={telegramConnectInfo.startId}
+                />
               </div>
             </div>
           ) : null}
@@ -283,6 +276,15 @@ export function ProUpgradeModal({
           </div>
           <p className="pt-2 text-xs text-[#64748B]">
             {PRO_PAYMENT_DISCLAIMER}
+          </p>
+          <p className="text-xs text-[#64748B]">
+            Need help or have any query? Write to us at{" "}
+            <a
+              href={`mailto:${SITE_CONFIG.contactEmail}`}
+              className="font-semibold text-[#4F46E5] hover:underline"
+            >
+              {SITE_CONFIG.contactEmail}
+            </a>
           </p>
         </div>
       ) : (
@@ -606,9 +608,18 @@ export function ProUpgradeModal({
             </>
           )}
 
-          <p className="border-t border-[#F1F5F9] pt-3 text-center text-xs text-[#64748B]">
-            {PRO_PAYMENT_DISCLAIMER}
-          </p>
+          <div className="space-y-1 border-t border-[#F1F5F9] pt-3 text-center text-xs text-[#64748B]">
+            <p>{PRO_PAYMENT_DISCLAIMER}</p>
+            <p>
+              Any query? Write to us on{" "}
+              <a
+                href={`mailto:${SITE_CONFIG.contactEmail}`}
+                className="font-semibold text-[#4F46E5] hover:underline"
+              >
+                {SITE_CONFIG.contactEmail}
+              </a>
+            </p>
+          </div>
         </div>
       )}
     </Modal>
