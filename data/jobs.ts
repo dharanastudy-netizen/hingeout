@@ -189,6 +189,7 @@ export const jobs: Job[] = [
     applyUrl:
       "https://usijobs.deloitte.com/en_US/careersUSI/JobDetail/USI-EH27-Analyst-Member-Firm-Engagement-Hyderabad-Bengaluru/378080",
     postedAt: "2026-12-15",
+    expiresAt: "2026-12-18",
   },
   {
     slug: "mcafee-golang-python-platform-engineer-bengaluru",
@@ -251,6 +252,7 @@ export const jobs: Job[] = [
     applyUrl:
       "https://jobs.siemens.com/en_US/externaljobs/JobDetail/532382?ste_sid=25f074069fb9c26f75a42cdbcb275919",
     postedAt: "2026-12-15",
+    expiresAt: "2026-12-18",
   },
   {
     slug: "microsoft-software-engineer-ii",
@@ -336,6 +338,7 @@ export const jobs: Job[] = [
     ],
     applyUrl: "https://jobs.johnsoncontrols.com/job/WD30286302",
     postedAt: "2026-12-03",
+    expiresAt: "2026-12-18",
   },
   {
     slug: "hp-enterprise-financial-analyst-sales-processing-analyst-bangalore",
@@ -367,6 +370,7 @@ export const jobs: Job[] = [
       },
     ],
     postedAt: "2026-12-01",
+    expiresAt: "2026-12-18",
   },
   {
     slug: "senior-frontend-engineer-linear-craft",
