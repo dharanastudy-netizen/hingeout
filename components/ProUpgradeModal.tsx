@@ -61,6 +61,9 @@ export function ProUpgradeModal({
     [selectedPlan],
   );
   const activePlan = PRO_PLANS[selectedPlan];
+  const effectiveRedirectPath = loginRedirectPath.startsWith("/pro")
+    ? `/pro?upgrade=1&plan=${selectedPlan}`
+    : loginRedirectPath;
 
   const handleCopyUpi = async () => {
     if (!upiId) return;
@@ -369,7 +372,7 @@ export function ProUpgradeModal({
               <div className="mt-3 flex flex-wrap justify-center gap-2">
                 <Link
                   href={`/login?mode=register&next=${encodeURIComponent(
-                    loginRedirectPath,
+                    effectiveRedirectPath,
                   )}`}
                   onClick={onClose}
                   className={buttonStyles({ variant: "primary", size: "sm" })}
@@ -377,7 +380,9 @@ export function ProUpgradeModal({
                   Create Account (30 sec)
                 </Link>
                 <Link
-                  href={`/login?next=${encodeURIComponent(loginRedirectPath)}`}
+                  href={`/login?next=${encodeURIComponent(
+                    effectiveRedirectPath,
+                  )}`}
                   onClick={onClose}
                   className={buttonStyles({ variant: "outline", size: "sm" })}
                 >
