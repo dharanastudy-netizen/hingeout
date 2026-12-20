@@ -41,6 +41,28 @@ export interface Job {
  */
 export const jobs: Job[] = [
   {
+    slug: "ey-gds-intern-india",
+    title: "Intern — Global Delivery Services (GDS)",
+    company: "EY (Ernst & Young)",
+    location: "India",
+    workMode: "Hybrid",
+    type: "Internship",
+    level: "Fresher",
+    salary: "₹20,000 – ₹35,000 / month (Expected)",
+    description:
+      "EY (Ernst & Young) Global Delivery Services (GDS) is hiring freshers and students for the Intern role in India (Req ID: 1682012IND). Support client and enablement teams with project coordination, reports & dashboards for senior leadership, fees & billing tracking, documentation, and engagement productivity improvements.",
+    requirements: [
+      "Experience: Freshers / Campus Interns (Req ID: 1682012IND)",
+      "Expected Stipend: ₹20,000 – ₹35,000 / month (Reported)",
+      "Responsibilities: Reports & dashboard preparation, fees/billing & budget support, documentation archiving, and engagement coordination",
+      "Skills: Strong analytical and problem-solving capability, attention to detail, multi-tasking, and clear verbal/written communication",
+      "How to Apply: Express interest through your Training & Placement Officer (TPO) and complete the official EY application form",
+    ],
+    applyUrl:
+      "https://eyglobal.yello.co/external/requisitions/5hVK1BeChlbcjalJ1R_3iw/apply?locale=en",
+    postedAt: "2026-12-20",
+  },
+  {
     slug: "wipro-associate-analyst-hyderabad",
     title: "Associate Analyst",
     company: "Wipro",
