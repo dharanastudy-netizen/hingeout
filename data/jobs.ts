@@ -41,6 +41,30 @@ export interface Job {
  */
 export const jobs: Job[] = [
   {
+    slug: "capgemini-software-engineer-exceller-2027-batch-pan-india",
+    title: "Software Engineer — Exceller 2026-27 (Dev Commit / Alpha Stack)",
+    company: "Capgemini",
+    location: "PAN India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    salary: "₹5 – ₹12 LPA",
+    eligibleBatches: ["2027"],
+    description:
+      "Capgemini PAN India Mass Hiring 2027 is inviting applications for Software Engineer — Exceller 2026-27 (Dev Commit / Alpha Stack) across PAN India. Open to 2027 batch freshers (B.E / B.Tech / M.E / M.Tech / MCA / M.Sc CS/IT) with no active backlogs. Last date to apply: 26th December 2026.",
+    requirements: [
+      "Eligibility: 2027 Batch (B.E / B.Tech / M.E / M.Tech / MCA / M.Sc CS/IT) — No Backlogs",
+      "Experience: Freshers",
+      "Salary: ₹5 – ₹12 LPA",
+      "Location: PAN India",
+      "Last Date to Apply: 26th December 2026 (Apply via Superset portal)",
+    ],
+    applyUrl:
+      "https://app.joinsuperset.com/join/#/signup/student?jp=02a94f8a-efd5-4c7a-8170-241fcefd3a81",
+    postedAt: "2026-12-23",
+    expiresAt: "2026-12-26",
+  },
+  {
     slug: "ey-gds-intern-india",
     title: "Intern — Global Delivery Services (GDS)",
     company: "EY (Ernst & Young)",
