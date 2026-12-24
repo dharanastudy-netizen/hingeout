@@ -41,6 +41,166 @@ export interface Job {
  */
 export const jobs: Job[] = [
   {
+    slug: "paypal-software-engineer-back-end-bangalore-chennai",
+    title: "Software Engineer, Back End",
+    company: "PayPal",
+    location: "Bangalore / Chennai, India",
+    workMode: "Hybrid",
+    type: "Full-time",
+    level: "Junior",
+    description:
+      "PayPal is hiring a Software Engineer, Back End across Bangalore and Chennai, India for candidates with a Bachelor's degree and 1+ year of experience. Build scalable backend services, APIs, and distributed payment systems.",
+    requirements: [
+      "Qualification: Bachelor's Degree",
+      "Experience: 1+ Year",
+      "Location: Bangalore / Chennai, India",
+      "Strong backend engineering fundamentals in APIs, databases, and distributed systems",
+    ],
+    applyUrl:
+      "https://paypal.eightfold.ai/careers/job/274924114594?domain=paypal.com&hl=en",
+    postedAt: "2026-12-24",
+  },
+  {
+    slug: "cornerstone-associate-ai-engineer-hyderabad",
+    title: "Associate AI Engineer",
+    company: "Cornerstone",
+    location: "Hyderabad, India",
+    workMode: "Hybrid",
+    type: "Full-time",
+    level: "Fresher",
+    description:
+      "Cornerstone is hiring an Associate AI Engineer in Hyderabad, India (0–2 years experience). Open to Bachelor's degree graduates excited to build applied AI/ML features and intelligent enterprise learning workflows.",
+    requirements: [
+      "Qualification: Bachelor's Degree",
+      "Experience: 0–2 Years",
+      "Location: Hyderabad, India",
+      "Strong Python, machine learning, and software engineering fundamentals",
+    ],
+    applyUrl:
+      "https://cornerstone.csod.com/ux/ats/careersite/2/home/requisition/11998?c=cornerstone&sq=Associate%20AI%20Engineer&lq=India&pl=ChIJkbeSa_BfYzARphNChaFPjNc&country=in&city=hyderabad&referralToken=3Ca_dG0QUECoxnkOLFcN_A",
+    postedAt: "2026-12-24",
+  },
+  {
+    slug: "micron-software-engineer-it-enterprise-applications-hyderabad",
+    title: "Software Engineer - IT Enterprise Applications",
+    company: "Micron Technology",
+    location: "Hyderabad, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    description:
+      "Micron Technology is hiring a Software Engineer - IT Enterprise Applications in Hyderabad, India, open to both freshers and experienced candidates with Bachelor's or Master's degrees.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree",
+      "Experience: Freshers / Experienced",
+      "Location: Hyderabad, India",
+      "Solid software engineering, enterprise systems, and analytical problem-solving skills",
+    ],
+    applyUrl:
+      "https://micron.eightfold.ai/careers/job/44911713?domain=micron.com&hl=en",
+    postedAt: "2026-12-24",
+  },
+  {
+    slug: "citi-business-analytics-analyst-gurgaon",
+    title: "Business Analytics Analyst",
+    company: "Citi",
+    location: "Gurgaon, India",
+    workMode: "Hybrid",
+    type: "Full-time",
+    level: "Mid-level",
+    description:
+      "Citi is hiring an experienced Business Analytics Analyst in Gurgaon, India for Under-Graduate and Post-Graduate professionals. Drive data-driven banking insights, risk/portfolio analytics, and business reporting.",
+    requirements: [
+      "Qualification: Under-Graduation / Post-Graduation",
+      "Experience: Experienced",
+      "Location: Gurgaon, India",
+      "Strong data analytics, SQL/Python/BI reporting, and financial business acumen",
+    ],
+    applyUrl:
+      "https://jobs.citi.com/job/gurgaon/business-analytics-analyst/287/104875160240",
+    postedAt: "2026-12-24",
+  },
+  {
+    slug: "microsoft-applied-sciences-intern-india",
+    title: "Applied Sciences Intern",
+    company: "Microsoft",
+    location: "Across India",
+    workMode: "Hybrid",
+    type: "Internship",
+    level: "Fresher",
+    description:
+      "Microsoft is inviting applications from freshers (Bachelor's / Master's degree / PhD students) for Applied Sciences Intern opportunities across India. Research and build applied AI, machine learning, and computer science solutions.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree / PhD",
+      "Experience: Freshers",
+      "Location: Across India",
+      "Strong foundation in machine learning, applied science, algorithms, and research",
+    ],
+    applyUrl:
+      "https://apply.careers.microsoft.com/careers/job/1970393556917519?domain=microsoft.com&hl=en",
+    postedAt: "2026-12-24",
+  },
+  {
+    slug: "siemens-data-business-analyst-quality-management-bangalore",
+    title: "Data Business Analyst - Quality Management",
+    company: "Siemens",
+    location: "Bangalore, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Mid-level",
+    description:
+      "Siemens is hiring an experienced Data Business Analyst - Quality Management in Bangalore, India for candidates with a Bachelor's degree to drive quality analytics and operational data reporting.",
+    requirements: [
+      "Qualification: Bachelor's Degree",
+      "Experience: Experienced",
+      "Location: Bangalore, India",
+      "Strong experience in data analysis, quality management metrics, and business reporting",
+    ],
+    applyUrl:
+      "https://jobs.siemens.com/en_US/externaljobs/JobDetail/530621?ste_sid=276b3fdcecb464d53ef32059e9bbf68e",
+    postedAt: "2026-12-24",
+  },
+  {
+    slug: "philips-apprentice-product-configuration-management-chennai",
+    title: "Apprentice - Product Configuration Management",
+    company: "Philips",
+    location: "Chennai, India",
+    workMode: "On-site",
+    type: "Internship",
+    level: "Fresher",
+    description:
+      "Philips is hiring freshers with a Bachelor's or Master's degree for the Apprentice - Product Configuration Management role in Chennai, India. Support product configuration, engineering documentation, and PLM workflows.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree",
+      "Experience: Freshers",
+      "Location: Chennai, India",
+      "Interest in product configuration management, documentation accuracy, and cross-team collaboration",
+    ],
+    applyUrl:
+      "https://philips.wd3.myworkdayjobs.com/en-US/jobs-and-careers/job/Apprentice---Product-Configuration-Management_593810",
+    postedAt: "2026-12-24",
+  },
+  {
+    slug: "sutherland-associate-sr-associate-india",
+    title: "Associate / Sr. Associate",
+    company: "Sutherland",
+    location: "India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    description:
+      "Sutherland is hiring for Associate / Sr. Associate (Insurance) roles across India, open to both freshers and experienced graduates holding a Bachelor's degree.",
+    requirements: [
+      "Qualification: Bachelor's Degree",
+      "Experience: Freshers / Experienced",
+      "Location: India",
+      "Strong communication, attention to detail, and operational problem-solving skills",
+    ],
+    applyUrl:
+      "https://www.jobs.sutherlandglobal.com/job-details/associate-sr-associate-in-insurance-jobs-1822934",
+    postedAt: "2026-12-24",
+  },
+  {
     slug: "wipro-elite-project-engineer-bengaluru",
     title: "Project Engineer — Wipro Elite",
     company: "Wipro",
