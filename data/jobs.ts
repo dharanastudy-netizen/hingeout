@@ -41,6 +41,29 @@ export interface Job {
  */
 export const jobs: Job[] = [
   {
+    slug: "wipro-elite-project-engineer-bengaluru",
+    title: "Project Engineer — Wipro Elite",
+    company: "Wipro",
+    location: "Bengaluru, Karnataka",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    salary: "₹3.5 – ₹7.1 LPA (Reported)",
+    eligibleBatches: ["2024", "2025", "2026"],
+    description:
+      "Wipro Elite Mass Hiring is inviting applications from freshers (2024, 2025 & 2026 batches) for Project Engineer in Bengaluru, Karnataka. Support development activities by assisting in coding and configuration, unit testing and trial runs, technical documentation, and collaborating with engineering teams.",
+    requirements: [
+      "Eligible Batches: 2024, 2025 & 2026",
+      "Experience: Freshers",
+      "Reported Salary: ₹3.5 – ₹7.1 LPA",
+      "Location: Bengaluru, Karnataka (Posted Dec 21, 2026)",
+      "Coding & Configuration: Assist in basic coding under close guidance from developers",
+      "Testing & Documentation: Support unit testing, validate results, document code & test outcomes, and collaborate on project goals",
+    ],
+    applyUrl: "https://careers.wipro.com/job/Elite/226657-en_US/",
+    postedAt: "2026-12-24",
+  },
+  {
     slug: "capgemini-software-engineer-exceller-2027-batch-pan-india",
     title: "Software Engineer — Exceller 2026-27 (Dev Commit / Alpha Stack)",
     company: "Capgemini",
