@@ -1,11 +1,11 @@
 export const SITE_CONFIG = {
-  name: "Hingeout",
+  name: "HingeOut",
   tagline: "Curated jobs, internships & early-career opportunities.",
   description:
-    "Discover verified off-campus jobs, internships, and early-career opportunities across engineering, analytics, and product—updated regularly on Hingeout.",
+    "Discover verified off-campus jobs, internships, and early-career opportunities across engineering, analytics, and product—updated regularly on HingeOut.",
   url: "https://hingeout.com",
   waitlistMailto:
-    "mailto:dharanastudy@gmail.com?subject=Hingeout%20Job%20Alerts&body=Please%20add%20me%20to%20Hingeout%20job%20and%20internship%20alerts.",
+    "mailto:dharanastudy@gmail.com?subject=HingeOut%20Job%20Alerts&body=Please%20add%20me%20to%20HingeOut%20job%20and%20internship%20alerts.",
   contactEmail: "dharanastudy@gmail.com",
   twitterHandle: "@hingeout",
   whatsappChannelUrl: "https://whatsapp.com/channel/0029Vb6bFq83gvWTuAgF7t2O",

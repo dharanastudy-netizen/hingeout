@@ -80,7 +80,7 @@ export function ProAccountCard({
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="primary">
                   <Crown aria-hidden="true" className="h-3 w-3" />
-                  HingedOut Pro
+                  HingeOut Pro
                 </Badge>
                 {latestPending ? (
                   <Badge variant="secondary">
@@ -184,7 +184,7 @@ export function ProAccountCard({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-bold text-[#0F172A]">
-                  HingedOut Pro Active
+                  HingeOut Pro Active
                 </h2>
                 <Badge variant="success">Active</Badge>
               </div>

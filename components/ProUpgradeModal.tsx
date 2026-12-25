@@ -225,7 +225,7 @@ export function ProUpgradeModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Unlock HingedOut Pro"
+      title="Unlock HingeOut Pro"
       description="One-time UPI pass — instant 1-to-1 Telegram alerts, Pro exclusives & HR contacts."
       maxWidthClass="max-w-xl"
     >

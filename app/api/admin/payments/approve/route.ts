@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     const dmResult = await sendTelegramMessage(
       result.user.telegramChatId,
       [
-        `<b>HingedOut Pro Activated!</b>`,
+        `<b>HingeOut Pro Activated!</b>`,
         ``,
         `Your <b>${escapeTelegramHtml(plan.name)}</b> (₹${plan.amount}) is now active${
           expiryDate ? ` until <b>${escapeTelegramHtml(expiryDate)}</b>` : ""

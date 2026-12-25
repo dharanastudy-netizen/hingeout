@@ -75,12 +75,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const companyRoutes: MetadataRoute.Sitemap = getAllCompaniesSummary(
     allJobs,
     isJobExpired,
-  ).map((company) => ({
-    url: getCanonicalUrl(`/companies/${company.slug}`),
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
+  )
+    .filter((company) => company.activeJobs.length > 0)
+    .map((company) => ({
+      url: getCanonicalUrl(`/companies/${company.slug}`),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }));
 
   const categoryRoutes: MetadataRoute.Sitemap = JOB_CATEGORIES.map((category) => ({
     url: getCanonicalUrl(`/categories/${getCategorySlug(category.name)}`),

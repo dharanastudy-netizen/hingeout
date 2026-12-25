@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "My Account",
   description:
-    "Manage your saved jobs, application tracker, HingedOut Pro status, and Telegram alerts.",
+    "Manage your saved jobs, application tracker, HingeOut Pro status, and Telegram alerts.",
   robots: {
     index: false,
     follow: false,

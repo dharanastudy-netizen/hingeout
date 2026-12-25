@@ -397,7 +397,7 @@ export function AdminJobsManager({ initialJobs }: AdminJobsManagerProps) {
                 </span>
                 <span className="block text-xs text-[#475569]">
                   Leave unchecked for Free jobs. Checked locks the Apply URL
-                  &amp; HR contact behind HingedOut Pro.
+                  &amp; HR contact behind HingeOut Pro.
                 </span>
               </span>
             </label>

@@ -30,14 +30,15 @@ export async function generateMetadata({
     alternates: {
       canonical: getCanonicalUrl("/jobs"),
     },
-    ...(hasQueryParams
+    robots: hasQueryParams
       ? {
-          robots: {
-            index: false,
-            follow: true,
-          },
+          index: false,
+          follow: true,
         }
-      : {}),
+      : {
+          index: true,
+          follow: true,
+        },
     openGraph: {
       title: "Explore Jobs & Internships | HingeOut",
       description:

@@ -51,7 +51,7 @@ export function formatProJobTelegramHtml(job: Job): string {
       : job.level;
 
   const lines = [
-    `<b>HingedOut Pro Alert</b>`,
+    `<b>HingeOut Pro Alert</b>`,
     ``,
     `<b>Company:</b> ${escapeTelegramHtml(job.company)}`,
     `<b>Role:</b> ${escapeTelegramHtml(job.title)}`,
@@ -65,7 +65,7 @@ export function formatProJobTelegramHtml(job: Job): string {
   lines.push(`<b>Location:</b> ${escapeTelegramHtml(job.location)}`);
   lines.push(``);
   lines.push(
-    `<a href="${escapeTelegramHtml(url)}">View &amp; Apply on HingedOut →</a>`,
+    `<a href="${escapeTelegramHtml(url)}">View &amp; Apply on HingeOut →</a>`,
   );
 
   return lines.join("\n");

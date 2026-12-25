@@ -74,7 +74,7 @@ export function ProLandingClient({
           <div className="mx-auto max-w-3xl text-center">
             <Badge variant="primary" className="mb-4 px-3 py-1">
               <Crown aria-hidden="true" className="h-3.5 w-3.5" />
-              HingedOut Pro • Direct 1-to-1 Telegram Alerts
+              HingeOut Pro • Direct 1-to-1 Telegram Alerts
             </Badge>
 
             <h1 className="text-3xl font-bold tracking-tight text-[#0F172A] sm:text-5xl sm:leading-[1.12]">
@@ -109,7 +109,7 @@ export function ProLandingClient({
                   onClick={() => openModalForPlan("pro_3m")}
                 >
                   <Crown aria-hidden="true" className="h-4 w-4" />
-                  <span>Get HingedOut Pro — ₹99 / ₹249</span>
+                  <span>Get HingeOut Pro — ₹99 / ₹249</span>
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Button>
               )}
@@ -340,7 +340,7 @@ export function ProLandingClient({
               Simple One-Time Passes
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
-              Choose your HingedOut Pro pass
+              Choose your HingeOut Pro pass
             </h2>
             <p className="mt-2 text-sm text-[#475569]">
               Zero hidden fees or auto-renewals. Pay once via UPI QR.

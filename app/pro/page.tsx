@@ -9,7 +9,7 @@ import { getCanonicalUrl } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "HingedOut Pro — Instant Telegram Job Alerts & HR Contacts",
+  title: "HingeOut Pro — Instant Telegram Job Alerts & HR Contacts",
   description:
     "Apply first with 1-to-1 Telegram DM job alerts, Pro-exclusive off-campus roles, and direct HR contacts. One-time UPI passes from ₹99.",
   alternates: {

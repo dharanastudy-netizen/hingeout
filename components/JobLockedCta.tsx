@@ -31,7 +31,7 @@ export function JobLockedCta({
                 Pro-Exclusive Apply Link
               </p>
               <p className="text-xs text-[#475569]">
-                Apply link &amp; direct HR contacts are reserved for HingedOut
+                Apply link &amp; direct HR contacts are reserved for HingeOut
                 Pro members.
               </p>
             </div>
@@ -43,7 +43,7 @@ export function JobLockedCta({
             className="sm:ml-auto"
           >
             <Crown aria-hidden="true" className="h-4 w-4" />
-            <span>Unlock with HingedOut Pro</span>
+            <span>Unlock with HingeOut Pro</span>
           </Button>
         </div>
       ) : (

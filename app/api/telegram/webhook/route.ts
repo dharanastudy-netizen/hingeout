@@ -37,25 +37,25 @@ export async function POST(request: NextRequest) {
         const updatedUser = await connectUserTelegramInMongo(userId, chatId);
         if (updatedUser) {
           const replyText = isUserPro(updatedUser)
-            ? "You're connected! You'll now receive instant HingedOut Pro job alerts right here."
-            : "Your Telegram is linked! Once your HingedOut Pro payment (12-digit UTR) is verified & approved, you'll receive an activation message and instant job alerts right here.";
+            ? "You're connected! You'll now receive instant HingeOut Pro job alerts right here."
+            : "Your Telegram is linked! Once your HingeOut Pro payment (12-digit UTR) is verified & approved, you'll receive an activation message and instant job alerts right here.";
           await sendTelegramMessage(chatId, replyText);
         } else {
           await sendTelegramMessage(
             chatId,
-            "We couldn't find that HingedOut account. Please open your Account page on hingeout.com and try the link again.",
+            "We couldn't find that HingeOut account. Please open your Account page on hingeout.com and try the link again.",
           );
         }
       } else {
         await sendTelegramMessage(
           chatId,
-          "Invalid connection link. Please click <b>Enable Instant Telegram Alerts</b> from your HingedOut Account page.",
+          "Invalid connection link. Please click <b>Enable Instant Telegram Alerts</b> from your HingeOut Account page.",
         );
       }
     } else if (chatId && text === "/start") {
       await sendTelegramMessage(
         chatId,
-        "Welcome to HingedOut Pro! To link your account, sign in on hingeout.com/account and click <b>Enable Instant Telegram Alerts</b>.",
+        "Welcome to HingeOut Pro! To link your account, sign in on hingeout.com/account and click <b>Enable Instant Telegram Alerts</b>.",
       );
     }
   } catch (error) {

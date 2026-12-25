@@ -29,7 +29,9 @@ export const metadata: Metadata = {
 
 export default async function CompaniesIndexPage() {
   const allJobs = await getAllJobsFromStore();
-  const companies = getAllCompaniesSummary(allJobs, isJobExpired);
+  const companies = getAllCompaniesSummary(allJobs, isJobExpired).filter(
+    (company) => company.activeJobs.length > 0,
+  );
 
   return (
     <div className="bg-[#F8FAFC] py-10 sm:py-14">

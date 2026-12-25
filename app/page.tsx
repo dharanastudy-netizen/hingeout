@@ -138,6 +138,7 @@ export default async function HomePage() {
   }
 
   const featuredCompanies = Array.from(companyMap.values())
+    .filter((company) => company.activeRoleCount > 0)
     .sort(
       (a, b) =>
         b.activeRoleCount - a.activeRoleCount ||

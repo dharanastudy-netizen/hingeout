@@ -63,7 +63,7 @@ export function AdminShell({
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#4F46E5]">
-              HingedOut Pro Admin
+              HingeOut Pro Admin
             </p>
             <h1 className="mt-1 text-2xl font-bold text-[#0F172A]">
               {activeTab === "jobs"

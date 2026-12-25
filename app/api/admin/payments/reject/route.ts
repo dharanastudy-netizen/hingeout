@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
         )}</code>).`,
         `Please double-check your UPI transaction receipt and resubmit the correct 12-digit UTR on HingeOut.`,
         ``,
-        `<a href="${SITE_CONFIG.url}/pro?upgrade=1">Resubmit UTR on HingedOut Pro →</a>`,
+        `<a href="${SITE_CONFIG.url}/pro?upgrade=1">Resubmit UTR on HingeOut Pro →</a>`,
       ].join("\n"),
     );
     telegramNotified = dmResult.ok;

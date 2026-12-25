@@ -40,6 +40,14 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: canonicalUrl },
+    ...(summary.activeJobs.length === 0
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+          },
+        }
+      : {}),
     openGraph: {
       title: `${title} | ${SITE_CONFIG.name}`,
       description,

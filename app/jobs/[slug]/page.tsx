@@ -262,7 +262,7 @@ export default async function JobDetailPage({
                   {job.isPremium ? (
                     <Badge variant="primary">
                       <Crown aria-hidden="true" className="h-3 w-3" />
-                      HingedOut Pro
+                      HingeOut Pro
                     </Badge>
                   ) : null}
                   <Badge variant={expired ? "danger" : "success"}>
