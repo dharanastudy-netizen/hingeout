@@ -151,6 +151,24 @@ async function ensureIndexes(db: Db): Promise<void> {
           { key: { status: 1, createdAt: -1 } },
           { key: { userId: 1, createdAt: -1 } },
         ]),
+      db
+        .collection("AiInviteLink")
+        .createIndexes([
+          { key: { url: 1 }, unique: true },
+          { key: { agent: 1, status: 1, flags: 1, claimedAt: 1, createdAt: 1 } },
+        ]),
+      db
+        .collection("AiWaitlist")
+        .createIndexes([
+          { key: { email: 1, agent: 1 }, unique: true },
+          { key: { createdAt: -1 } },
+        ]),
+      db
+        .collection("AiFeedPost")
+        .createIndexes([
+          { key: { createdAt: -1 } },
+          { key: { agent: 1, createdAt: -1 } },
+        ]),
     ])
       .then(() => undefined)
       .catch((err) => {

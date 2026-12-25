@@ -2,9 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import "./globals.css";
-import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionPrimitives";
-import { Navbar } from "@/components/Navbar";
 import { SitePageTracker } from "@/components/SitePageTracker";
 import { SITE_CONFIG } from "@/lib/site";
 
@@ -69,11 +67,7 @@ gtag('config', 'G-RMC2E2HCY0');`}
         </a>
         <MotionProvider>
           <SitePageTracker />
-          <Navbar />
-          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-            {children}
-          </main>
-          <Footer />
+          {children}
         </MotionProvider>
       </body>
     </html>

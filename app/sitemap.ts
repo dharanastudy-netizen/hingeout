@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { isJobExpired } from "@/data/jobs";
+import { AI_FEATURED_WORKFLOWS, AI_GUIDES } from "@/lib/ai-hub-data";
 import {
   JOB_CATEGORIES,
   getAllCompaniesSummary,
@@ -70,7 +71,71 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly",
       priority: 0.5,
     },
+    {
+      url: getCanonicalUrl("/ai"),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: getCanonicalUrl("/ai/instinct-invites"),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: getCanonicalUrl("/ai/chatgpt-dots-rules"),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: getCanonicalUrl("/ai/compare"),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: getCanonicalUrl("/ai/feed"),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: getCanonicalUrl("/ai/workflows"),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: getCanonicalUrl("/ai/claude-duet"),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: getCanonicalUrl("/ai/meta-muse"),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
   ];
+
+  const aiWorkflowRoutes: MetadataRoute.Sitemap = AI_FEATURED_WORKFLOWS.map(
+    (workflow) => ({
+      url: getCanonicalUrl(`/ai/workflows/${workflow.slug}`),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    }),
+  );
+
+  const aiGuideRoutes: MetadataRoute.Sitemap = AI_GUIDES.map((guide) => ({
+    url: getCanonicalUrl(`/ai/guides/${guide.slug}`),
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
 
   const companyRoutes: MetadataRoute.Sitemap = getAllCompaniesSummary(
     allJobs,
@@ -111,6 +176,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
+    ...aiWorkflowRoutes,
+    ...aiGuideRoutes,
     ...companyRoutes,
     ...categoryRoutes,
     ...resourceRoutes,
