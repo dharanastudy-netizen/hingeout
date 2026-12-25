@@ -16,6 +16,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AdBanner } from "@/components/AdBanner";
 import { JobCard } from "@/components/JobCard";
 import { JobLockedCta } from "@/components/JobLockedCta";
 import { JobNewsletterPrompt } from "@/components/JobNewsletterPrompt";
@@ -527,6 +528,8 @@ export default async function JobDetailPage({
                 />
               ) : null}
             </section>
+
+            {!userIsPro ? <AdBanner adSlot="2744547286" /> : null}
           </div>
 
           {/* Right Sidebar */}

@@ -79,7 +79,7 @@ export default async function JobsPage() {
         </header>
 
         <Suspense fallback={<JobsExplorerSkeleton />}>
-          <JobsExplorer initialJobs={allJobs} />
+          <JobsExplorer initialJobs={allJobs} hideAds={userIsPro} />
         </Suspense>
       </div>
     </div>

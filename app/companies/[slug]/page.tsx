@@ -2,6 +2,8 @@ import { ArrowLeft, Briefcase, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
+import { AdBanner } from "@/components/AdBanner";
 import { JobCard } from "@/components/JobCard";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/Button";
@@ -13,7 +15,7 @@ import {
   getCompanySummaryBySlug,
 } from "@/lib/jobs-meta";
 import { getAllJobsFromStore } from "@/lib/jobs-store";
-import { sanitizeJobForUser } from "@/lib/pro";
+import { isUserPro, sanitizeJobForUser } from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -58,6 +60,7 @@ export default async function CompanyRolesPage({
     getAuthenticatedUser(),
   ]);
   const safeJobs = rawJobs.map((job) => sanitizeJobForUser(job, user));
+  const userIsPro = isUserPro(user);
   const summary = getCompanySummaryBySlug(safeJobs, slug, isJobExpired);
   if (!summary) notFound();
 
@@ -179,7 +182,14 @@ export default async function CompanyRolesPage({
             </h2>
             <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {summary.activeJobs.map((job, idx) => (
-                <JobCard key={job.slug} job={job} index={idx} />
+                <Fragment key={job.slug}>
+                  <JobCard job={job} index={idx} />
+                  {!userIsPro && idx === 2 ? (
+                    <div className="md:col-span-2 lg:col-span-3">
+                      <AdBanner adSlot="2744547286" />
+                    </div>
+                  ) : null}
+                </Fragment>
               ))}
             </div>
           </section>

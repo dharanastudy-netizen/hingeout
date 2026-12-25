@@ -42,13 +42,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="flex min-h-dvh flex-col bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#4F46E5]/15 selection:text-[#312E81]">
-        <Script
-          id="google-adsense"
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2347911877028929"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
+        {process.env.NODE_ENV === "production" ? (
+          <Script
+            id="google-adsense"
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2347911877028929"
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
+        ) : null}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-RMC2E2HCY0"
           strategy="afterInteractive"

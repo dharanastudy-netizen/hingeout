@@ -6,7 +6,8 @@ import {
   useRouter,
   useSearchParams,
 } from "next/navigation";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
+import { AdBanner } from "@/components/AdBanner";
 import { JobCard } from "@/components/JobCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -22,6 +23,7 @@ import { useSavedJobs } from "@/lib/saved-jobs";
 
 export interface JobsExplorerProps {
   initialJobs: Array<Job | ClientSafeJob>;
+  hideAds?: boolean;
 }
 
 type SortOption = "open-first" | "newest" | "company";
@@ -36,12 +38,16 @@ const JOB_TYPES: Array<"All" | JobType> = [
   "Contract",
 ];
 
-export function JobsExplorer({ initialJobs }: JobsExplorerProps) {
+export function JobsExplorer({
+  initialJobs,
+  hideAds = false,
+}: JobsExplorerProps) {
   const searchParams = useSearchParams();
   return (
     <JobsExplorerInner
       key={searchParams.toString()}
       initialJobs={initialJobs}
+      hideAds={hideAds}
       searchParams={searchParams}
     />
   );
@@ -49,6 +55,7 @@ export function JobsExplorer({ initialJobs }: JobsExplorerProps) {
 
 function JobsExplorerInner({
   initialJobs,
+  hideAds = false,
   searchParams,
 }: JobsExplorerProps & { searchParams: ReadonlyURLSearchParams }) {
   const router = useRouter();
@@ -401,7 +408,14 @@ function JobsExplorerInner({
             <>
               <div className="grid gap-5 md:grid-cols-2">
                 {visibleJobs.map((job, idx) => (
-                  <JobCard key={job.slug} job={job} index={idx} />
+                  <Fragment key={job.slug}>
+                    <JobCard job={job} index={idx} />
+                    {!hideAds && idx === 2 ? (
+                      <div className="md:col-span-2">
+                        <AdBanner adSlot="2744547286" />
+                      </div>
+                    ) : null}
+                  </Fragment>
                 ))}
               </div>
 
