@@ -37,6 +37,10 @@ export const metadata: Metadata = {
 };
 
 export default function CareerResourcesPage() {
+  const sortedGuides = [...RESOURCE_GUIDES].sort((a, b) =>
+    (b.publishDate ?? b.updatedAt).localeCompare(a.publishDate ?? a.updatedAt),
+  );
+
   return (
     <div className="bg-[#F8FAFC] py-12 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -72,7 +76,7 @@ export default function CareerResourcesPage() {
 
         {/* Resource Cards */}
         <div className="mt-12 grid gap-6 md:grid-cols-2">
-          {RESOURCE_GUIDES.map((guide) => {
+          {sortedGuides.map((guide) => {
             const Icon = RESOURCE_ICONS[guide.iconKey];
             return (
               <section
@@ -85,7 +89,12 @@ export default function CareerResourcesPage() {
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-[#4F46E5]">
                       <Icon aria-hidden="true" className="h-5 w-5" />
                     </span>
-                    <Badge variant="neutral">{guide.tag}</Badge>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-[#64748B]">
+                        {guide.readTime}
+                      </span>
+                      <Badge variant="neutral">{guide.tag}</Badge>
+                    </div>
                   </div>
 
                   <h2 className="mt-4 text-xl font-semibold text-[#0F172A]">
