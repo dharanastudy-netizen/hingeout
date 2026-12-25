@@ -13,21 +13,40 @@ import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Explore Jobs & Internships",
-  description:
-    "Browse curated software engineering jobs, internships, and early-career opportunities at top technology and enterprise companies.",
-  alternates: {
-    canonical: getCanonicalUrl("/jobs"),
-  },
-  openGraph: {
-    title: "Explore Jobs & Internships | HingeOut",
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const resolvedParams = await searchParams;
+  const hasQueryParams = Object.values(resolvedParams).some((value) =>
+    Array.isArray(value) ? value.length > 0 : Boolean(value && value.trim()),
+  );
+
+  return {
+    title: "Explore Jobs & Internships",
     description:
       "Browse curated software engineering jobs, internships, and early-career opportunities at top technology and enterprise companies.",
-    url: getCanonicalUrl("/jobs"),
-    type: "website",
-  },
-};
+    alternates: {
+      canonical: getCanonicalUrl("/jobs"),
+    },
+    ...(hasQueryParams
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+          },
+        }
+      : {}),
+    openGraph: {
+      title: "Explore Jobs & Internships | HingeOut",
+      description:
+        "Browse curated software engineering jobs, internships, and early-career opportunities at top technology and enterprise companies.",
+      url: getCanonicalUrl("/jobs"),
+      type: "website",
+    },
+  };
+}
 
 function JobsExplorerSkeleton() {
   return (

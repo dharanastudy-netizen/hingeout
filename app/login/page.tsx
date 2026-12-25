@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "Sign In",
   description:
     "Sign in or create a free HingeOut student account to sync saved jobs, track applications, and manage field alerts.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function LoginPage() {

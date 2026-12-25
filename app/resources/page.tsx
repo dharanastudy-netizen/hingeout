@@ -12,6 +12,14 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/Button";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
+import { RESOURCE_GUIDES, type ResourceIconKey } from "@/lib/resources";
+
+const RESOURCE_ICONS: Record<ResourceIconKey, typeof FileCheck2> = {
+  resume: FileCheck2,
+  internship: Compass,
+  interview: Layers,
+  strategy: Target,
+};
 
 export const metadata: Metadata = {
   title: "Career Resources & Application Guides",
@@ -27,61 +35,6 @@ export const metadata: Metadata = {
     url: getCanonicalUrl("/resources"),
   },
 };
-
-const RESOURCE_GUIDES = [
-  {
-    id: "resume-checklist",
-    tag: "Resume & ATS",
-    icon: FileCheck2,
-    title: "Engineering & Fresher Resume Checklist",
-    summary:
-      "Structure your one-page resume so recruiters and applicant tracking systems immediately spot impact, stack depth, and academic alignment.",
-    checklist: [
-      "Lead with measurable outcomes (latency reduced, test coverage added, throughput improved) instead of tool lists alone.",
-      "Match skills to the official job description using exact domain terms (e.g., Python, C++, CAN diagnostics, distributed systems).",
-      "Keep formatting single-column with crisp typography so ATS parsers extract every bullet cleanly.",
-    ],
-  },
-  {
-    id: "internship-playbook",
-    tag: "Internships",
-    icon: Compass,
-    title: "Fresher & Internship Application Playbook",
-    summary:
-      "Stand out in early-career hiring pipelines at engineering leaders by applying early with focused project proof.",
-    checklist: [
-      "Apply directly through the official company portal soon after openings go live to avoid cutoff batching.",
-      "Highlight 2-3 technical or academic projects with architecture notes, trade-offs, and test validation.",
-      "Prepare short explanations of fundamentals covered in coursework: OS, networks, OOP, debugging, and core systems.",
-    ],
-  },
-  {
-    id: "interview-prep",
-    tag: "Interviews",
-    icon: Layers,
-    title: "Technical & Behavioral Interview Framework",
-    summary:
-      "Navigate coding rounds, systems diagnostics, and behavioral conversations calmly without over-rehearsed scripts.",
-    checklist: [
-      "Clarify constraints, edge cases, and expected scale out loud before writing the first line of code.",
-      "Structure past experience stories using Situation, Decision, Execution, and Measurable Result.",
-      "Keep thoughtful questions ready for interviewers about codebase ownership, onboarding, and team cadence.",
-    ],
-  },
-  {
-    id: "targeting-roles",
-    tag: "Strategy",
-    icon: Target,
-    title: "How to Shortlist High-Fit Roles Faster",
-    summary:
-      "Avoid spray-and-pray fatigue by filtering opportunities around domain fit, location flexibility, and growth trajectory.",
-    checklist: [
-      "Bookmark 5-8 strong-fit roles on HingeOut before batching tailored applications in focused 45-minute blocks.",
-      "Cross-check core vs. bonus qualifications — meeting 70%+ of core criteria is typically worth an application.",
-      "Track submission dates and follow official company portal status updates rather than duplicate postings.",
-    ],
-  },
-];
 
 export default function CareerResourcesPage() {
   return (
@@ -120,11 +73,11 @@ export default function CareerResourcesPage() {
         {/* Resource Cards */}
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           {RESOURCE_GUIDES.map((guide) => {
-            const Icon = guide.icon;
+            const Icon = RESOURCE_ICONS[guide.iconKey];
             return (
               <section
-                key={guide.id}
-                id={guide.id}
+                key={guide.slug}
+                id={guide.slug}
                 className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs transition hover:border-[#CBD5E1] hover:shadow-md"
               >
                 <div>
@@ -136,7 +89,12 @@ export default function CareerResourcesPage() {
                   </div>
 
                   <h2 className="mt-4 text-xl font-semibold text-[#0F172A]">
-                    {guide.title}
+                    <Link
+                      href={`/resources/${guide.slug}`}
+                      className="transition hover:text-[#4F46E5]"
+                    >
+                      {guide.title}
+                    </Link>
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-[#475569]">
                     {guide.summary}
@@ -156,6 +114,16 @@ export default function CareerResourcesPage() {
                       </li>
                     ))}
                   </ul>
+                </div>
+
+                <div className="mt-5 border-t border-[#F1F5F9] pt-4">
+                  <Link
+                    href={`/resources/${guide.slug}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4F46E5] hover:text-[#4338CA]"
+                  >
+                    <span>Read full guide</span>
+                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </Link>
                 </div>
               </section>
             );

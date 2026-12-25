@@ -6,6 +6,10 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Choose a New Password",
   description: "Set a new password for your HingeOut student account.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function ResetPasswordPage({

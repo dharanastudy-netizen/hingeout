@@ -176,124 +176,126 @@ function JobsExplorerInner({
     }
   }
 
-  const filterControls = (
-    <div className="space-y-4">
-      <Select
-        id="filter-location"
-        label="Location"
-        leadingIcon={<MapPin className="h-4 w-4" />}
-        value={locationFilter}
-        onChange={(event) => {
-          setLocationFilter(event.target.value);
-          setVisibleCount(PAGE_SIZE);
-        }}
-      >
-        <option value="All">All locations</option>
-        {availableLocations.map((loc) => (
-          <option key={loc} value={loc}>
-            {loc}
-          </option>
-        ))}
-      </Select>
+  function renderFilterControls(prefix: "desktop" | "mobile") {
+    return (
+      <div className="space-y-4">
+        <Select
+          id={`${prefix}-filter-location`}
+          label="Location"
+          leadingIcon={<MapPin className="h-4 w-4" />}
+          value={locationFilter}
+          onChange={(event) => {
+            setLocationFilter(event.target.value);
+            setVisibleCount(PAGE_SIZE);
+          }}
+        >
+          <option value="All">All locations</option>
+          {availableLocations.map((loc) => (
+            <option key={loc} value={loc}>
+              {loc}
+            </option>
+          ))}
+        </Select>
 
-      <Select
-        id="filter-category"
-        label="Category"
-        value={categoryFilter}
-        onChange={(event) => {
-          setCategoryFilter(event.target.value);
-          setVisibleCount(PAGE_SIZE);
-        }}
-      >
-        <option value="All">All categories</option>
-        {JOB_CATEGORIES.map((cat) => (
-          <option key={cat.name} value={cat.name}>
-            {cat.name}
-          </option>
-        ))}
-      </Select>
+        <Select
+          id={`${prefix}-filter-category`}
+          label="Category"
+          value={categoryFilter}
+          onChange={(event) => {
+            setCategoryFilter(event.target.value);
+            setVisibleCount(PAGE_SIZE);
+          }}
+        >
+          <option value="All">All categories</option>
+          {JOB_CATEGORIES.map((cat) => (
+            <option key={cat.name} value={cat.name}>
+              {cat.name}
+            </option>
+          ))}
+        </Select>
 
-      <Select
-        id="filter-type"
-        label="Employment type"
-        value={jobType}
-        onChange={(event) => {
-          setJobType(event.target.value as "All" | JobType);
-          setVisibleCount(PAGE_SIZE);
-        }}
-      >
-        {JOB_TYPES.map((typeOption) => (
-          <option key={typeOption} value={typeOption}>
-            {typeOption === "All" ? "All types" : typeOption}
-          </option>
-        ))}
-      </Select>
+        <Select
+          id={`${prefix}-filter-type`}
+          label="Employment type"
+          value={jobType}
+          onChange={(event) => {
+            setJobType(event.target.value as "All" | JobType);
+            setVisibleCount(PAGE_SIZE);
+          }}
+        >
+          {JOB_TYPES.map((typeOption) => (
+            <option key={typeOption} value={typeOption}>
+              {typeOption === "All" ? "All types" : typeOption}
+            </option>
+          ))}
+        </Select>
 
-      <Select
-        id="filter-level"
-        label="Experience level"
-        value={jobLevel}
-        onChange={(event) => {
-          setJobLevel(event.target.value);
-          setVisibleCount(PAGE_SIZE);
-        }}
-      >
-        <option value="All">All experience levels</option>
-        {availableLevels.map((levelOption) => (
-          <option key={levelOption} value={levelOption}>
-            {levelOption}
-          </option>
-        ))}
-      </Select>
+        <Select
+          id={`${prefix}-filter-level`}
+          label="Experience level"
+          value={jobLevel}
+          onChange={(event) => {
+            setJobLevel(event.target.value);
+            setVisibleCount(PAGE_SIZE);
+          }}
+        >
+          <option value="All">All experience levels</option>
+          {availableLevels.map((levelOption) => (
+            <option key={levelOption} value={levelOption}>
+              {levelOption}
+            </option>
+          ))}
+        </Select>
 
-      <Select
-        id="filter-mode"
-        label="Work mode"
-        value={workMode}
-        onChange={(event) => {
-          setWorkMode(event.target.value as "All" | WorkMode);
-          setVisibleCount(PAGE_SIZE);
-        }}
-      >
-        {WORK_MODES.map((modeOption) => (
-          <option key={modeOption} value={modeOption}>
-            {modeOption === "All" ? "All work modes" : modeOption}
-          </option>
-        ))}
-      </Select>
+        <Select
+          id={`${prefix}-filter-mode`}
+          label="Work mode"
+          value={workMode}
+          onChange={(event) => {
+            setWorkMode(event.target.value as "All" | WorkMode);
+            setVisibleCount(PAGE_SIZE);
+          }}
+        >
+          {WORK_MODES.map((modeOption) => (
+            <option key={modeOption} value={modeOption}>
+              {modeOption === "All" ? "All work modes" : modeOption}
+            </option>
+          ))}
+        </Select>
 
-      <div className="space-y-2.5 border-t border-[#F1F5F9] pt-4">
-        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-medium text-[#0F172A]">
-          <span className="inline-flex items-center gap-2">
-            <Bookmark aria-hidden="true" className="h-4 w-4 text-[#4F46E5]" />
-            Saved only ({savedCount})
-          </span>
-          <input
-            type="checkbox"
-            checked={savedOnly}
-            onChange={(event) => {
-              setSavedOnly(event.target.checked);
-              setVisibleCount(PAGE_SIZE);
-            }}
-            className="h-4 w-4 rounded border-[#CBD5E1] accent-[#4F46E5]"
-          />
-        </label>
+        <div className="space-y-2.5 border-t border-[#F1F5F9] pt-4">
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-medium text-[#0F172A]">
+            <span className="inline-flex items-center gap-2">
+              <Bookmark aria-hidden="true" className="h-4 w-4 text-[#4F46E5]" />
+              Saved only ({savedCount})
+            </span>
+            <input
+              type="checkbox"
+              checked={savedOnly}
+              onChange={(event) => {
+                setSavedOnly(event.target.checked);
+                setVisibleCount(PAGE_SIZE);
+              }}
+              className="h-4 w-4 rounded border-[#CBD5E1] accent-[#4F46E5]"
+            />
+          </label>
 
-        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-medium text-[#0F172A]">
-          <span>Hide closed listings</span>
-          <input
-            type="checkbox"
-            checked={hideClosed}
-            onChange={(event) => {
-              setHideClosed(event.target.checked);
-              setVisibleCount(PAGE_SIZE);
-            }}
-            className="h-4 w-4 rounded border-[#CBD5E1] accent-[#4F46E5]"
-          />
-        </label>
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-medium text-[#0F172A]">
+            <span>Hide closed listings</span>
+            <input
+              type="checkbox"
+              checked={hideClosed}
+              onChange={(event) => {
+                setHideClosed(event.target.checked);
+                setVisibleCount(PAGE_SIZE);
+              }}
+              className="h-4 w-4 rounded border-[#CBD5E1] accent-[#4F46E5]"
+            />
+          </label>
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -400,7 +402,7 @@ function JobsExplorerInner({
               </button>
             ) : null}
           </div>
-          {filterControls}
+          {renderFilterControls("desktop")}
         </aside>
 
         <div className="lg:col-span-9">
@@ -474,7 +476,7 @@ function JobsExplorerInner({
           </>
         }
       >
-        {filterControls}
+        {mobileFiltersOpen ? renderFilterControls("mobile") : null}
       </Modal>
     </div>
   );

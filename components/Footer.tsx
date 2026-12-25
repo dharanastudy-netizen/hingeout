@@ -132,11 +132,6 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/dashboard" className="transition hover:text-[#4F46E5]">
-                    Analytics Sign In
-                  </Link>
-                </li>
-                <li>
                   <Link href="/sitemap.xml" className="transition hover:text-[#4F46E5]">
                     Sitemap
                   </Link>

@@ -5,6 +5,10 @@ export const metadata: Metadata = {
   title: "Forgot Password",
   description:
     "Request a password reset link for your HingeOut student account.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function ForgotPasswordPage() {

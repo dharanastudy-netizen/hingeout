@@ -7,7 +7,19 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/dashboard", "/api/"],
+        disallow: [
+          "/login",
+          "/dashboard",
+          "/admin",
+          "/account",
+          "/forgot-password",
+          "/reset-password",
+          "/api/",
+        ],
+      },
+      {
+        userAgent: "Mediapartners-Google",
+        allow: "/",
       },
     ],
     sitemap: getCanonicalUrl("/sitemap.xml"),

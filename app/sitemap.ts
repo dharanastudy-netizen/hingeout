@@ -6,6 +6,7 @@ import {
   getCategorySlug,
 } from "@/lib/jobs-meta";
 import { getAllJobsFromStore } from "@/lib/jobs-store";
+import { RESOURCE_GUIDES } from "@/lib/resources";
 import { getCanonicalUrl } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -88,17 +89,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.75,
   }));
 
-  const jobRoutes: MetadataRoute.Sitemap = allJobs.map((job) => ({
-    url: getCanonicalUrl(`/jobs/${job.slug}`),
-    lastModified: new Date(`${job.postedAt}T00:00:00Z`),
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
+  const resourceRoutes: MetadataRoute.Sitemap = RESOURCE_GUIDES.map(
+    (guide) => ({
+      url: getCanonicalUrl(`/resources/${guide.slug}`),
+      lastModified: new Date(`${guide.updatedAt}T00:00:00Z`),
+      changeFrequency: "monthly",
+      priority: 0.75,
+    }),
+  );
+
+  const jobRoutes: MetadataRoute.Sitemap = allJobs
+    .filter((job) => !isJobExpired(job))
+    .map((job) => ({
+      url: getCanonicalUrl(`/jobs/${job.slug}`),
+      lastModified: new Date(`${job.postedAt}T00:00:00Z`),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }));
 
   return [
     ...staticRoutes,
     ...companyRoutes,
     ...categoryRoutes,
+    ...resourceRoutes,
     ...jobRoutes,
   ];
 }
