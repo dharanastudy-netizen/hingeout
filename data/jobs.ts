@@ -41,6 +41,27 @@ export interface Job {
  */
 export const jobs: Job[] = [
   {
+    slug: "hpe-college-intern-bangalore",
+    title: "College Intern",
+    company: "Hewlett Packard Enterprise",
+    location: "Bangalore, India",
+    workMode: "On-site",
+    type: "Internship",
+    level: "Fresher",
+    salary: "₹20,000 – ₹30,000 / month",
+    description:
+      "Hewlett Packard Enterprise (HPE) Off Campus 2026 is hiring freshers with B.E / B.Tech / M.E / M.Tech degrees for the College Intern role in Bangalore, India. Gain hands-on enterprise engineering and technology experience with global HPE teams.",
+    requirements: [
+      "Qualification: B.E / B.Tech / M.E / M.Tech",
+      "Experience: Freshers",
+      "Stipend: ₹20,000 – ₹30,000 / month",
+      "Location: Bangalore, India",
+      "Strong problem-solving, software/engineering fundamentals, and collaboration skills",
+    ],
+    applyUrl: "https://careers.hpe.com/us/en/job/1211843/College-Intern",
+    postedAt: "2026-12-25",
+  },
+  {
     slug: "paypal-software-engineer-back-end-bangalore-chennai",
     title: "Software Engineer, Back End",
     company: "PayPal",
