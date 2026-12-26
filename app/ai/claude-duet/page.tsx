@@ -96,7 +96,7 @@ export default function ClaudeDuetHubPage() {
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                 <AiAgentLogo agent="Claude Duet" size="sm" />
-                <span>Anthropic Research Preview · Open US Plans</span>
+                <span>General Availability · Opus 5.6 &amp; Sonnet 5.6</span>
               </div>
 
               <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-4xl">
@@ -104,9 +104,10 @@ export default function ClaudeDuetHubPage() {
               </h1>
 
               <p className="mt-2.5 text-sm leading-relaxed text-slate-700 sm:text-[15px]">
-                Configure Claude Duet safely for US engineering and product
-                teams—connecting 15,000+ Claude Marketplace MCP plugins while
-                keeping `.env` secrets, Slack posts, and Stripe tabs protected.
+                Now generally available across 150+ countries with Opus 5.6,
+                Sonnet 5.6, standing rules, and passkey-gated saved logins—set
+                up 15,000+ MCP plugins while protecting `.env` secrets, Slack,
+                and Stripe tabs.
               </p>
 
               <div className="mt-5 flex flex-wrap gap-3">
@@ -133,7 +134,7 @@ export default function ClaudeDuetHubPage() {
                   US plans &amp; connectors
                 </span>
                 <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
-                  Open
+                  No waitlist
                 </span>
               </div>
 
@@ -145,15 +146,15 @@ export default function ClaudeDuetHubPage() {
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
-                  <dt className="text-slate-600">Claude Max</dt>
+                  <dt className="text-slate-600">Claude Max / Ultra</dt>
                   <dd className="font-mono font-semibold text-slate-950">
-                    $100–$200 / mo
+                    $100–$200+ / mo
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
-                  <dt className="text-slate-600">Claude Team</dt>
-                  <dd className="font-mono font-semibold text-slate-950">
-                    $25–$30 / seat
+                  <dt className="text-slate-600">Holiday Credit (to Jan 8)</dt>
+                  <dd className="font-mono font-semibold text-blue-700">
+                    $500 / wk
                   </dd>
                 </div>
                 <div className="border-t border-slate-100 pt-3">
@@ -162,11 +163,11 @@ export default function ClaudeDuetHubPage() {
                   </dt>
                   <dd className="mt-2 flex flex-wrap gap-1.5">
                     {[
+                      "Opus 5.6 / Sonnet 5.6",
+                      "Saved Logins (Passkey)",
                       "Mac Desktop",
-                      "Slack",
-                      "Gmail & Calendar",
+                      "Slack & Standing Rules",
                       "15,000+ MCP Plugins",
-                      "GitHub & Sentry",
                       "1Password",
                     ].map((chip) => (
                       <span

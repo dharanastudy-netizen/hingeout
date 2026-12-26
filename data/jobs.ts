@@ -42,6 +42,132 @@ export interface Job {
  */
 export const jobs: Job[] = [
   {
+    slug: "cisco-software-engineer-bangalore",
+    title: "Software Engineer",
+    company: "Cisco",
+    location: "Bangalore, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    description:
+      "Cisco is hiring freshers with a Bachelor's degree for the Software Engineer role in Bangalore, India. Build scalable networking, cloud, and enterprise software systems with global Cisco engineering teams.",
+    requirements: [
+      "Qualification: Bachelor's Degree",
+      "Experience: Freshers",
+      "Location: Bangalore, India",
+      "Strong data structures, algorithms, networking, and software engineering fundamentals",
+    ],
+    applyUrl:
+      "https://careers.cisco.com/global/en/job/CISCISGLOBAL2034667EXTERNALENGLOBAL/Software-Engineer-004",
+    postedAt: "2026-12-26",
+  },
+  {
+    slug: "hsbc-associate-relationship-manager-chennai",
+    title: "Associate Relationship Manager",
+    company: "HSBC",
+    location: "Chennai, India",
+    workMode: "Hybrid",
+    type: "Full-time",
+    level: "Fresher",
+    description:
+      "HSBC is hiring an Associate Relationship Manager in Chennai, India (Hybrid), open to Bachelor's and Master's degree graduates (Freshers and Experienced). Support client relationships, banking operations, and financial portfolio workflows.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree",
+      "Experience: Freshers / Experienced",
+      "Location: Chennai, India (Hybrid)",
+      "Strong client communication, financial analysis, and banking acumen",
+    ],
+    applyUrl:
+      "https://portal.careers.hsbc.com/careers/job/563774612222829",
+    postedAt: "2026-12-26",
+  },
+  {
+    slug: "salesforce-intern-technical-support-bangalore",
+    title: "Intern - Technical Support (Summer 2027)",
+    company: "Salesforce",
+    location: "Bangalore, India",
+    workMode: "On-site",
+    type: "Internship",
+    level: "Fresher",
+    description:
+      "Salesforce is hiring freshers pursuing a Bachelor's degree for the Summer 2027 Intern - Technical Support role in Bangalore, India. Troubleshoot enterprise cloud workflows, partner with engineering teams, and support customer success.",
+    requirements: [
+      "Qualification: Bachelor's Degree",
+      "Experience: Freshers",
+      "Location: Bangalore, India",
+      "Strong debugging, SQL/API troubleshooting, and customer communication skills",
+    ],
+    applyUrl:
+      "https://www.salesforce.com/company/careers/jobs/JR369932/summer-2027-intern-technical-support/",
+    postedAt: "2026-12-26",
+  },
+  {
+    slug: "deloitte-consultant-business-analyst-india",
+    title: "Consultant - Business Analyst",
+    company: "Deloitte",
+    location: "India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    description:
+      "Deloitte is hiring a Consultant - Business Analyst in India (Mumbai Operations, Industry & Domain Solutions) for Bachelor's, MBA, and PGDM graduates across Freshers and Experienced profiles.",
+    requirements: [
+      "Qualification: Bachelor's Degree / MBA / PGDM",
+      "Experience: Freshers / Experienced",
+      "Location: India",
+      "Strong business analysis, stakeholder management, and consulting problem-solving skills",
+    ],
+    applyUrl:
+      "https://southasiacareers.deloitte.com/job/Mumbai-Consultant-Business-Analyst-Mumbai-Operations%2C-Industry-&-Domain-Solutions/58888644/",
+    postedAt: "2026-12-26",
+  },
+  {
+    slug: "cognizant-digital-workplace-practice-service-desk-pan-india",
+    title: "Digital Workplace Practice (Service Desk)",
+    company: "Cognizant",
+    location: "PAN India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    salary: "₹2.9 – ₹5 LPA (Reported)",
+    eligibleBatches: ["2024", "2025", "2026"],
+    description:
+      "Cognizant Service Desk Off Campus Drive across PAN India for 2024, 2025, and 2026 batch freshers with any 3-year UG degree (BCA, BSc, BA, BBA, B.Voc, BMS, BCom) and minimum 50% marks. Deadline extended to December 31, 2026 (11:59 PM). Note: B.E / B.Tech candidates are not eligible.",
+    requirements: [
+      "Eligibility: Any 3-year UG (BCA, BSc, BA, BBA, B.Voc, BMS, BCom) with minimum 50%",
+      "Eligible Batches: 2024, 2025, and 2026 freshers (B.E / B.Tech not eligible)",
+      "Location: PAN India",
+      "Last Date: 31 December 2026, 11:59 PM",
+    ],
+    applyUrl:
+      "https://app.joinsuperset.com/join/#/signup/student/jobprofiles/a8af19f3-444e-43bd-8828-e8656f637a17",
+    postedAt: "2026-12-26",
+    expiresAt: "2026-12-31",
+  },
+  {
+    slug: "pwc-india-java-developer-gurgaon",
+    title: "Java Developer",
+    company: "PwC India",
+    location: "Gurgaon, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    salary: "₹5 – ₹10.1 LPA",
+    description:
+      "PwC Off Campus Drive 2027 is hiring freshers with BTech, MTech, MCA, or MBA degrees for the Java Developer (SAP Advisory) role in Gurgaon, India. Last date to apply is January 5, 2027.",
+    requirements: [
+      "Eligibility: BTech / MTech / MCA / MBA",
+      "Experience: Freshers",
+      "Salary: ₹5 LPA – ₹10.1 LPA",
+      "Last Date: 5 January 2027",
+      "Strong Java, backend development, and enterprise software fundamentals",
+    ],
+    applyUrl:
+      "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers/job/Gurugram-10-C/IN-Specialist-3-Java-Developer-SAP-Advisory-Gurgaon_DB_007377-1",
+    postedAt: "2026-12-26",
+    expiresAt: "2027-01-05",
+  },
+  {
     slug: "hpe-college-intern-bangalore",
     title: "College Intern",
     company: "Hewlett Packard Enterprise",

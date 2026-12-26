@@ -96,17 +96,17 @@ export default function MetaMuseHubPage() {
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                 <AiAgentLogo agent="Meta Muse" size="sm" />
-                <span>Muse Secure VM · Open US Rollout</span>
+                <span>Muse Secure VM · Muse Spark 1.3 &amp; Video 2</span>
               </div>
 
               <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-4xl">
-                Meta Muse: Muse Secure VM, Shop Pay &amp; 48h referral setup
+                Meta Muse: Muse Secure VM, Muse Network &amp; 48h referral setup
               </h1>
 
               <p className="mt-2.5 text-sm leading-relaxed text-slate-700 sm:text-[15px]">
-                Set up Meta Muse cleanly across WhatsApp, Instagram, Ray-Ban
-                Meta glasses, and Shopify Shop Pay—without missing the 48-hour
-                signup token bonus window.
+                Set up Meta Muse ($0/mo core) across Muse Network, Muse Video 2,
+                WhatsApp, Instagram, Ray-Ban Meta glasses, and Shopify/Walmart
+                checkouts—without missing the 48-hour signup token bonus window.
               </p>
 
               <div className="mt-5 flex flex-wrap gap-3">
@@ -141,13 +141,13 @@ export default function MetaMuseHubPage() {
                 <div className="flex items-baseline justify-between gap-2">
                   <dt className="text-slate-600">Core Access</dt>
                   <dd className="font-mono font-semibold text-slate-950">
-                    Free core tier
+                    $0 / mo (~100M tok/wk)
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
-                  <dt className="text-slate-600">Business &amp; Ads</dt>
+                  <dt className="text-slate-600">Agent Coordination</dt>
                   <dd className="font-mono font-semibold text-slate-950">
-                    Meta Business Suite
+                    Muse Network
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
@@ -162,12 +162,11 @@ export default function MetaMuseHubPage() {
                   </dt>
                   <dd className="mt-2 flex flex-wrap gap-1.5">
                     {[
+                      "Muse Spark 1.3",
+                      "Muse Video 2 & Image 2",
                       "Muse Secure VM",
-                      "WhatsApp",
-                      "Instagram DMs",
-                      "Ray-Ban Meta",
-                      "Shop Pay",
-                      "Meta Pay",
+                      "WhatsApp & Instagram",
+                      "Shop Pay & Walmart",
                     ].map((chip) => (
                       <span
                         key={chip}

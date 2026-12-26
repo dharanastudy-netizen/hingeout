@@ -40,7 +40,7 @@ export default function CompareAgentsPage() {
         <div className="mt-4 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="text-xs font-semibold text-slate-700">
-              Updated Dec 2026 · US rollout &amp; USD pricing
+              Updated Dec 26, 2026 · US rollout &amp; USD pricing
             </p>
             <h1 className="mt-1.5 text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-4xl">
               Personal AI agents compared: ChatGPT Dots vs. Claude Duet vs.

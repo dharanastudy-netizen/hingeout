@@ -70,7 +70,7 @@ export const AI_FEATURED_WORKFLOWS: AiWorkflowItem[] = [
       {
         question: "Is Dotmail available on the $20/month ChatGPT Plus plan?",
         answer:
-          "ChatGPT Pro and Business rolled out first, with Plus queued in follow-up waves. You can save this safety prompt now so it is active on day one.",
+          "Yes—OpenAI rolled out Dotmail to ChatGPT Plus users on Dec 16, 2026 alongside Pro and Business. You can also ask your Dot to email others on your behalf while keeping you CC'd by default.",
       },
     ],
     relatedSlugs: [
@@ -1043,13 +1043,13 @@ export const DOTMAIL_QUICK_REFERENCE: DotmailReferenceRow[] = [
     topic: "ChatGPT Pro ($200/mo) & Business ($25–$30/seat)",
     tierOrRule: "Rolling out now",
     details:
-      "Active US rollout for Pro and Business workspaces with custom scheduled Dotmail digests.",
+      "Active US rollout for Pro and Business workspaces with custom scheduled Dotmail digests and outbound emailing.",
   },
   {
     topic: "ChatGPT Plus ($20/mo)",
-    tierOrRule: "Coming soon",
+    tierOrRule: "Rolling out now (Dec 16)",
     details:
-      "Queued next after the Pro/Business wave; Plus users can save safety rules now before activation.",
+      "Plus users can now claim @dotmail.com addresses and ask their Dot to email others on their behalf (you stay CC'd by default).",
   },
   {
     topic: "ChatGPT Enterprise",
@@ -1109,14 +1109,14 @@ export const AGENT_COMPARISON_DATA: AgentComparisonRow[] = [
     id: "chatgpt-dots",
     name: "ChatGPT Dots",
     accessLabel: "Open rollout",
-    accessDetail: "Pro & Business live; Plus queued",
+    accessDetail: "Plus, Pro & Business live; Enterprise preview",
     accessTone: "emerald",
     pricingLines: [
-      "$200/mo Pro",
+      "$20/mo Plus (Dotmail live)",
+      "$200/mo Pro (Wallet live)",
       "$25–$30/seat Business",
-      "$20/mo Plus (queued)",
     ],
-    channels: ["Dotmail", "ChatGPT Web", "iOS", "Mac Desktop"],
+    channels: ["Dotmail", "ChatGPT Web", "Mobile Tab (iOS)", "Mac Desktop"],
     connectorsAndPayments: [
       "ChatGPT Wallet (USD approvals)",
       "Gmail & Calendar",
@@ -1124,29 +1124,29 @@ export const AGENT_COMPARISON_DATA: AgentComparisonRow[] = [
       "1Password workflows",
     ],
     bestUsUseCase:
-      "Email triage, personal Wallet spending caps, and Mac meeting follow-ups.",
+      "Email triage, Dotmail outbound coordination (CC by default), and Wallet spending caps.",
     bestForSelectors: ["work-mac"],
   },
   {
     id: "claude-duet",
     name: "Claude Duet",
-    accessLabel: "Open",
-    accessDetail: "Pro, Max & Team plans",
+    accessLabel: "General Availability",
+    accessDetail: "150+ countries · Opus 5.6 & Sonnet 5.6",
     accessTone: "emerald",
     pricingLines: [
       "$20/mo Pro",
-      "$100–$200/mo Max",
+      "$100–$200/mo Max / Ultra",
       "$25–$30/seat Team",
     ],
     channels: ["Mac Desktop", "Slack", "Email Bridges", "Web & iOS"],
     connectorsAndPayments: [
       "15,000+ Claude Marketplace plugins",
-      "GitHub & Linear",
-      "Sentry alerts",
+      "Saved logins (passkey-gated beta)",
+      "GitHub, Linear & Sentry",
       "1Password connectors",
     ],
     bestUsUseCase:
-      "24/7 engineering digests, deep PR automation, and multi-app Slack workflows.",
+      "24/7 engineering digests, Apify briefings, standing rules, and passkey-gated web tasks.",
     bestForSelectors: ["dev-automation"],
   },
   {
@@ -1156,31 +1156,43 @@ export const AGENT_COMPARISON_DATA: AgentComparisonRow[] = [
     accessDetail: "Up to 10 member invites",
     accessTone: "amber",
     pricingLines: ["Free during invite-only beta"],
-    channels: ["iMessage / SMS", "RCS", "Apple Watch", "Email Forwards"],
+    channels: [
+      "iMessage / SMS",
+      "Google Messages RCS (US)",
+      "iOS, Android & Telegram",
+      "Apple Watch",
+    ],
     connectorsAndPayments: [
+      "Official Amazon US integration",
       "Apple Calendar & Reminders",
       "Venmo receipt split drafting",
-      "Local iOS triggers",
     ],
     bestUsUseCase:
-      "Text-first personal life: iMessage reminders, flight pings, and quick dinner splits.",
+      "Text-first personal life: iMessage/RCS reminders, travel pings, and dinner splits (WhatsApp restricted in US/IN).",
     bestForSelectors: ["text-personal"],
   },
   {
     id: "meta-muse",
     name: "Meta Muse",
-    accessLabel: "Open US rollout",
-    accessDetail: "Live across US accounts",
+    accessLabel: "Open rollout",
+    accessDetail: "Nearly 50 regions · Muse Spark 1.3",
     accessTone: "emerald",
-    pricingLines: ["Free core", "Paid Meta Ads & Business suites"],
-    channels: ["WhatsApp", "Instagram DMs", "Messenger", "Ray-Ban Meta"],
+    pricingLines: [
+      "$0/mo core (~100M tokens/wk)",
+      "Meta Ads & Business suites",
+    ],
+    channels: [
+      "Web & Muse Secure VM",
+      "WhatsApp & Instagram",
+      "Messenger & Ray-Ban Meta",
+    ],
     connectorsAndPayments: [
-      "Meta Ads Manager",
-      "Instagram Shops",
-      "WhatsApp Business & Meta Pay",
+      "Muse Network (agent-to-agent)",
+      "Shopify Shop Pay & Walmart",
+      "Muse Video 2 & Image 2",
     ],
     bestUsUseCase:
-      "US creators, local SMBs, Instagram DM replies, and Meta Ads campaign alerts.",
+      "Free high-limit workflows, Shop Pay/Walmart deal finding, and Muse Video 2 creation.",
     bestForSelectors: [],
   },
 ];
@@ -1253,21 +1265,6 @@ export interface AiCreatorProfile {
 
 export const AI_CREATOR_PROFILES: AiCreatorProfile[] = [
   {
-    id: "noahrshinn",
-    name: "Noah Shinn",
-    handle: "@noahrshinn",
-    initials: "NS",
-    avatarSrc:
-      "https://pbs.twimg.com/profile_images/2108110941527371777/A5-fuuyl_x96.jpg",
-    role: "CEO, Instinct AI",
-    location: "United States",
-    bio: "Building Instinct—a personal AI assistant across iMessage, RCS, iOS, and Android with official Amazon shopping integration.",
-    primaryAgent: "Instinct AI",
-    agentStack: ["Instinct AI"],
-    verified: true,
-    sourceUrl: "https://x.com/noahrshinn",
-  },
-  {
     id: "chatgpt",
     name: "ChatGPT",
     handle: "@ChatGPT",
@@ -1276,86 +1273,131 @@ export const AI_CREATOR_PROFILES: AiCreatorProfile[] = [
       "https://pbs.twimg.com/profile_images/2081980424666935296/qU5G7mQg_x96.jpg",
     role: "Official OpenAI Account",
     location: "San Francisco, CA",
-    bio: "Official updates for ChatGPT Dots, @dotmail.com email addresses, and ChatGPT Wallet checkout approvals in the US.",
+    bio: "Official updates for ChatGPT Dots, @dotmail.com rollout to Plus/Pro/Business, and ChatGPT Wallet in the US.",
     primaryAgent: "ChatGPT Dots",
     agentStack: ["ChatGPT Dots"],
     verified: true,
     sourceUrl: "https://x.com/ChatGPT",
   },
   {
-    id: "claudeai",
-    name: "Claude",
-    handle: "@claudeai",
-    initials: "CL",
+    id: "noahrshinn",
+    name: "Noah Shinn",
+    handle: "@noahrshinn",
+    initials: "NS",
     avatarSrc:
-      "https://pbs.twimg.com/profile_images/1950950107937185792/QOfEjFoJ_x96.jpg",
-    role: "Official Anthropic Account",
-    location: "San Francisco, CA",
-    bio: "Official research preview announcements for Claude Duet—a proactive background agent that checks with you before acting.",
-    primaryAgent: "Claude Duet",
-    agentStack: ["Claude Duet"],
-    verified: true,
-    sourceUrl: "https://x.com/claudeai",
-  },
-  {
-    id: "saranormous",
-    name: "sarah guo",
-    handle: "@saranormous",
-    initials: "SG",
-    avatarSrc:
-      "https://pbs.twimg.com/profile_images/2104624169661124608/uQ5t8Dsx_x96.jpg",
-    role: "Investor & Founder (Conviction)",
-    location: "San Francisco, CA",
-    bio: "Sharing Instinct AI beta invites and collecting real personal AI assistant workflow requests on X.",
+      "https://pbs.twimg.com/profile_images/2108110941527371777/A5-fuuyl_x96.jpg",
+    role: "CEO, Instinct AI",
+    location: "United States",
+    bio: "Building Instinct across iMessage, Google Messages RCS, iOS, and Android—with official Amazon US shopping integration.",
     primaryAgent: "Instinct AI",
     agentStack: ["Instinct AI"],
     verified: true,
-    sourceUrl: "https://x.com/saranormous",
+    sourceUrl: "https://x.com/noahrshinn",
   },
   {
-    id: "btibor91",
-    name: "Tibor Blaho",
-    handle: "@btibor91",
-    initials: "TB",
+    id: "ahuja_karan",
+    name: "karan ahuja",
+    handle: "@ahuja_karan",
+    initials: "KA",
     avatarSrc:
-      "https://pbs.twimg.com/profile_images/1682731537349967873/z5eukaD2_x96.jpg",
-    role: "AI Feature Researcher",
-    location: "X Creator",
-    bio: "Documenting ChatGPT Dots and @dotmail.com rollout mechanics across Pro, Business, and Plus tiers.",
+      "https://pbs.twimg.com/profile_images/2111732070385057792/px_N2hwD_x96.jpg",
+    role: "Claude Duet / Anthropic",
+    location: "San Francisco, CA",
+    bio: "Shipping Opus 5.6, Sonnet 5.6, passkey-gated saved logins, and $500/wk holiday credits in Claude Duet.",
+    primaryAgent: "Claude Duet",
+    agentStack: ["Claude Duet"],
+    verified: true,
+    sourceUrl: "https://x.com/ahuja_karan",
+  },
+  {
+    id: "samirism",
+    name: "samir",
+    handle: "@_samirism",
+    initials: "SM",
+    avatarSrc:
+      "https://pbs.twimg.com/profile_images/1971845878060404742/gr6MFBEx_x96.jpg",
+    role: "OpenAI Product / Dots",
+    location: "San Francisco, CA",
+    bio: "Sharing Dotmail updates—including Dots emailing vendors or coordinating group threads with you CC'd by default.",
     primaryAgent: "ChatGPT Dots",
     agentStack: ["ChatGPT Dots"],
     verified: true,
-    sourceUrl: "https://x.com/btibor91",
+    sourceUrl: "https://x.com/_samirism",
   },
   {
-    id: "corleonecapital",
-    name: "Vito",
-    handle: "@corleonecapital",
-    initials: "VT",
+    id: "svpino",
+    name: "Santiago",
+    handle: "@svpino",
+    initials: "SV",
     avatarSrc:
-      "https://pbs.twimg.com/profile_images/1836468592478490624/JaPZwDBT_x96.jpg",
-    role: "AI Agent Tester",
+      "https://pbs.twimg.com/profile_images/1581385027757264898/j5GjtUiq_x96.jpg",
+    role: "AI Engineer & Educator",
+    location: "United States",
+    bio: "Building scheduled morning AI engineering digests by pairing Claude Duet with the Apify MCP plugin.",
+    primaryAgent: "Claude Duet",
+    agentStack: ["Claude Duet"],
+    verified: true,
+    sourceUrl: "https://x.com/svpino",
+  },
+  {
+    id: "scottew",
+    name: "Scott Wessman",
+    handle: "@scottew",
+    initials: "SW",
+    avatarSrc:
+      "https://pbs.twimg.com/profile_images/1877974378987827202/VGGuwQ9F_x96.jpg",
+    role: "Early Tester & Reviewer",
+    location: "United States",
+    bio: "Stress-testing Instinct AI's live Amazon shopping workflow and agentic commerce behavior.",
+    primaryAgent: "Instinct AI",
+    agentStack: ["Instinct AI"],
+    verified: false,
+    sourceUrl: "https://x.com/scottew",
+  },
+  {
+    id: "raosumukh",
+    name: "Sumukh Rao",
+    handle: "@RaoSumukh",
+    initials: "SR",
+    avatarSrc:
+      "https://pbs.twimg.com/profile_images/2058459564719403008/d2RIck-c_x96.jpg",
+    role: "Personal AI Power User",
     location: "X Community",
-    bio: "Testing real-world shopping and deal discovery head-to-head between Meta Muse and Claude Duet.",
+    bio: "Comparing Instinct AI over iMessage after Meta's WhatsApp agent restrictions vs. Meta Muse.",
+    primaryAgent: "Instinct AI",
+    agentStack: ["Instinct AI", "Meta Muse"],
+    verified: false,
+    sourceUrl: "https://x.com/RaoSumukh",
+  },
+  {
+    id: "nvandewetering",
+    name: "Nic Vandewetering",
+    handle: "@nvandewetering",
+    initials: "NV",
+    avatarSrc:
+      "https://pbs.twimg.com/profile_images/2076352398407168000/9xfvyfwJ_x96.jpg",
+    role: "AI Builder",
+    location: "X Community",
+    bio: "Running multi-model workflows across Meta Muse ($0/mo), Muse Video 2, ChatGPT, Claude, and Gemini.",
     primaryAgent: "Meta Muse",
-    agentStack: ["Meta Muse", "Claude Duet"],
+    agentStack: ["Meta Muse", "Claude Duet", "ChatGPT Dots"],
     verified: false,
-    sourceUrl: "https://x.com/corleonecapital",
+    sourceUrl: "https://x.com/nvandewetering",
   },
   {
-    id: "connortalksai",
-    name: "Connor",
-    handle: "@ConnorTalksAI",
-    initials: "CT",
+    id: "evrentkg",
+    name: "Evren",
+    handle: "@evrentkg",
+    initials: "EV",
     avatarSrc:
-      "https://pbs.twimg.com/profile_images/2072770014290059264/WE2Iad86_x96.jpg",
-    role: "AI Commentator",
+      "https://pbs.twimg.com/profile_images/2106079199270154240/96dQAZmj_x96.jpg",
+    role: "AI Benchmarks & Tools",
     location: "X Community",
-    bio: "Polling and comparing 24/7 personal AI agents across Meta Muse, ChatGPT Dots, and Claude Duet.",
-    primaryAgent: "ChatGPT Dots",
-    agentStack: ["ChatGPT Dots", "Claude Duet", "Meta Muse"],
+    bio: "Tracking token quotas, Muse Spark 1.3 benchmarks, and $0/mo agent alternatives vs. Grok Bot.",
+    primaryAgent: "Meta Muse",
+    agentStack: ["Meta Muse"],
     verified: false,
-    sourceUrl: "https://x.com/ConnorTalksAI",
+    sourceUrl: "https://x.com/evrentkg",
   },
 ];
 
@@ -1388,6 +1430,34 @@ export interface AiSocialPostItem {
 
 export const AI_COMMUNITY_POSTS: AiSocialPostItem[] = [
   {
+    id: "x-chatgpt-plus-dotmail",
+    creatorId: "chatgpt",
+    kind: "official",
+    title: "Plus users can now claim @dotmail.com & email others",
+    agent: "ChatGPT Dots",
+    authorName: "ChatGPT",
+    handle: "@ChatGPT",
+    initials: "CG",
+    avatarSrc:
+      "https://pbs.twimg.com/profile_images/2081980424666935296/qU5G7mQg_x96.jpg",
+    date: "Dec 16",
+    body: `Plus users, time to claim your dotmail!
+
+It's your turn to give your dot its own email address. Just ask your dot to help you set it up.
+
+Also, Plus, Pro, and Business users can now ask their dot to email others on their behalf.
+
+Your dot can also receive emails from others, but will only act or reply with your permission or based on your prior instructions.
+
+Your dot will always introduce itself, and you stay in cc by default, unless you ask otherwise.`,
+    replies: "461",
+    reposts: "828",
+    likes: "7.8K",
+    sourceUrl: "https://x.com/ChatGPT/status/2132955232338424057",
+    imageSrc: "/ai/safety-shield.jpg",
+    imageAlt: "Dotmail email and security guardrails diagram",
+  },
+  {
     id: "x-noahrshinn-amazon",
     creatorId: "noahrshinn",
     kind: "official",
@@ -1406,161 +1476,194 @@ Today, Instinct becomes the first third-party personal assistant with an officia
 Roughly 20% of our active users already turn to Instinct for help with shopping.
 
 Available today to all Instinct users in the U.S. across iMessage, RCS, and our iOS and Android apps.`,
-    replies: "323",
+    replies: "324",
     reposts: "632",
-    likes: "4.5K",
+    likes: "4.6K",
     sourceUrl: "https://x.com/noahrshinn/status/2134997324795658280",
     imageSrc: "/ai/hub-network.jpg",
     imageAlt: "Multi-agent routing visual for Instinct AI",
   },
   {
-    id: "x-chatgpt-dotmail",
-    creatorId: "chatgpt",
+    id: "x-ahujakaran-opus56",
+    creatorId: "ahuja_karan",
     kind: "official",
-    title: "You’ve got dotmail",
-    agent: "ChatGPT Dots",
-    authorName: "ChatGPT",
-    handle: "@ChatGPT",
-    initials: "CG",
-    avatarSrc:
-      "https://pbs.twimg.com/profile_images/2081980424666935296/qU5G7mQg_x96.jpg",
-    date: "Dec 9",
-    body: `You’ve got dotmail! Your dot can now have its own email address.
-
-Email it a task, forward it a message, or cc it on a thread, and your dot can do the work and reply from its own email.
-
-Rolling out today for Pro and Business users, and in preview for Enterprise. Coming soon to Plus users 👀`,
-    replies: "630",
-    reposts: "1.7K",
-    likes: "10K",
-    sourceUrl: "https://x.com/ChatGPT/status/2130424188087533570",
-    imageSrc: "/ai/safety-shield.jpg",
-    imageAlt: "Dotmail email and security guardrails diagram",
-  },
-  {
-    id: "x-claude-duet",
-    creatorId: "claudeai",
-    kind: "official",
-    title: "Claude Duet research preview",
+    title: "Opus 5.6 & Sonnet 5.6 rolling out in Claude Duet",
     agent: "Claude Duet",
-    authorName: "Claude",
-    handle: "@claudeai",
-    initials: "CL",
+    authorName: "karan ahuja",
+    handle: "@ahuja_karan",
+    initials: "KA",
     avatarSrc:
-      "https://pbs.twimg.com/profile_images/1950950107937185792/QOfEjFoJ_x96.jpg",
-    date: "Oct 22",
-    body: `We’re opening a research preview of Claude Duet, a new app where Claude works as a proactive agent.
+      "https://pbs.twimg.com/profile_images/2111732070385057792/px_N2hwD_x96.jpg",
+    date: "Dec 22",
+    body: `Excited to start rolling out Opus 5.6 and Sonnet 5.6 in Claude Duet.
 
-It comes to you with what needs your attention, completes tasks you ask of it, keeps working when you step away, and checks with you before it acts on your behalf.`,
-    replies: "2.4K",
-    reposts: "9K",
-    likes: "55K",
-    sourceUrl: "https://x.com/claudeai/status/2112984664256241837",
+I’ve been using Opus 5.6 for a few weeks, and the jump in capability and thoroughness makes a real difference for a proactive agent like Duet. It’s much better at digging past the first answer and finding context you didn’t think to mention.
+
+A few details:
+- We're starting to default Ultra and Team accounts to Opus 5.6 today and Max later this week, with Pro to follow.
+- For the first time, you can also change your default model in Duet via Settings.
+- Pro, Max, Ultra and Team users still get a $500 Duet credit each week until Jan 8 in eligible countries, and for the holidays, up to 2x usage until Jan 3.`,
+    replies: "50",
+    reposts: "21",
+    likes: "421",
+    sourceUrl: "https://x.com/ahuja_karan/status/2135149391501467830",
   },
   {
-    id: "x-saranormous-instinct",
-    creatorId: "saranormous",
+    id: "x-samirism-dotmail",
+    creatorId: "samirism",
+    kind: "official",
+    agent: "ChatGPT Dots",
+    authorName: "samir",
+    handle: "@_samirism",
+    initials: "SM",
+    avatarSrc:
+      "https://pbs.twimg.com/profile_images/1971845878060404742/gr6MFBEx_x96.jpg",
+    date: "Dec 15",
+    body: `quick dotmail update: as requested, you can now ask your dot to email others on your behalf
+
+this means your dot can mail vendors or coordinate a group event for you
+
+by default your dot will introduce itself and you stay cc-ed unless you ask otherwise`,
+    replies: "61",
+    reposts: "44",
+    likes: "686",
+    sourceUrl: "https://x.com/_samirism/status/2132638269951340691",
+  },
+  {
+    id: "x-scottew-instinct-amazon",
+    creatorId: "scottew",
     kind: "community",
     agent: "Instinct AI",
-    authorName: "sarah guo",
-    handle: "@saranormous",
-    initials: "SG",
+    authorName: "Scott Wessman",
+    handle: "@scottew",
+    initials: "SW",
     avatarSrc:
-      "https://pbs.twimg.com/profile_images/2104624169661124608/uQ5t8Dsx_x96.jpg",
-    date: "Sep 13",
-    body: `Reply with things you want a personal ai assistant to do for you
+      "https://pbs.twimg.com/profile_images/1877974378987827202/VGGuwQ9F_x96.jpg",
+    date: "Dec 22",
+    body: `I was excited about Instinct's announcement yesterday that their Amazon shopping integration is live. I love Amazon! I love Instinct! Peanut butter and chocolate, together at last!
 
-More instinct invites, here`,
-    replies: "129",
-    reposts: "19",
-    likes: "457",
-    sourceUrl: "https://x.com/saranormous/status/2099149775392407718",
+Unfortunately, the experience is insultingly, shockingly bad, and it's nearly all Amazon's fault...
+
+With every question or request I make to Instinct, Amazon provides so little information back that Instinct has no intelligent response to give. Instinct's answer to every Amazon-related question is forced to be: "I have a link to Amazon." Pre-filling a search query is not agentic commerce.`,
+    replies: "73",
+    reposts: "50",
+    likes: "464",
+    sourceUrl: "https://x.com/scottew/status/2135421518075285931",
   },
   {
-    id: "x-chatgpt-wallet",
-    creatorId: "chatgpt",
+    id: "x-ahujakaran-saved-logins",
+    creatorId: "ahuja_karan",
     kind: "official",
-    title: "ChatGPT Wallet rollout for Pro subscribers in the US",
-    agent: "ChatGPT Dots",
-    authorName: "ChatGPT",
-    handle: "@ChatGPT",
-    initials: "CG",
+    title: "Passkey-gated saved logins in Claude Duet (US Beta)",
+    agent: "Claude Duet",
+    authorName: "karan ahuja",
+    handle: "@ahuja_karan",
+    initials: "KA",
     avatarSrc:
-      "https://pbs.twimg.com/profile_images/2081980424666935296/qU5G7mQg_x96.jpg",
-    date: "Nov 13",
-    body: `Now your dot can securely complete purchases on your behalf—with your approval.
+      "https://pbs.twimg.com/profile_images/2111732070385057792/px_N2hwD_x96.jpg",
+    date: "Dec 23",
+    body: `You can now save logins in Claude Duet. A lot of you have been asking for this one.
 
-With ChatGPT Wallet, agents pay without access to your actual card details. Every purchase requires a security check.
+So many of the tasks we put off live behind a login screen. Now Duet can securely sign in and keep going instead of stalling out. You still approve each sign-in with your passkey by default, and you can delete a saved login anytime in Settings.
 
-ChatGPT Wallet is rolling out starting today to dots, for Pro subscribers in the US.`,
-    replies: "684",
-    reposts: "1K",
-    likes: "5.2K",
-    sourceUrl: "https://x.com/ChatGPT/status/2121283151729496235",
-  },
-  {
-    id: "x-btibor91-dotmail",
-    creatorId: "btibor91",
-    kind: "community",
-    agent: "ChatGPT Dots",
-    authorName: "Tibor Blaho",
-    handle: "@btibor91",
-    initials: "TB",
-    avatarSrc:
-      "https://pbs.twimg.com/profile_images/1682731537349967873/z5eukaD2_x96.jpg",
-    date: "Dec 9",
-    body: `ChatGPT dots can now get their own @ dotmail . com email address, so they pick up tasks you email, forward or CC to them and answer you and anyone on the TO or CC lines (rolling out gradually to ChatGPT Pro and ChatGPT Business first, then ChatGPT Plus)`,
-    replies: "34",
+It's in beta on Pro, Max, and Ultra plans in the US (Mac and iOS).`,
+    replies: "32",
     reposts: "21",
-    likes: "298",
-    sourceUrl: "https://x.com/btibor91/status/2130422669892104390",
+    likes: "354",
+    sourceUrl: "https://x.com/ahuja_karan/status/2135480226050458019",
   },
   {
-    id: "x-corleonecapital-muse",
-    creatorId: "corleonecapital",
+    id: "x-nvandewetering-muse",
+    creatorId: "nvandewetering",
     kind: "community",
     agent: "Meta Muse",
-    authorName: "Vito",
-    handle: "@corleonecapital",
-    initials: "VT",
+    authorName: "Nic Vandewetering",
+    handle: "@nvandewetering",
+    initials: "NV",
     avatarSrc:
-      "https://pbs.twimg.com/profile_images/1836468592478490624/JaPZwDBT_x96.jpg",
-    date: "Dec 25",
-    body: `Meta Muse is way better than Claude Duet, at least when it comes to shopping
+      "https://pbs.twimg.com/profile_images/2076352398407168000/9xfvyfwJ_x96.jpg",
+    date: "Dec 24",
+    body: `What’s not to love about Meta Muse:
 
-And it’s not even close
+- Effectively unlimited usage
+- $0 / month
+- Muse Video 2 is amazing
+- Muse Spark is very fast
+- Amazing call mode
+- Their mascot is cute
 
-For instance, I’ll ask for jackets in my size for certain brands. Muse finds the best deals fast. Duet finds worse deals slower.`,
-    replies: "4",
-    reposts: "2",
-    likes: "6",
-    sourceUrl: "https://x.com/corleonecapital/status/2136288579295060474",
+I’ve connected my ChatGPT, Claude, and Gemini accounts to its computer and do all my building through Muse.`,
+    replies: "44",
+    reposts: "11",
+    likes: "308",
+    sourceUrl: "https://x.com/nvandewetering/status/2136080449688474089",
     imageSrc: "/ai/agent-matrix.jpg",
     imageAlt: "Cross-agent comparison diagram",
   },
   {
-    id: "x-connor-agents",
-    creatorId: "connortalksai",
+    id: "x-evrentkg-muse-vs-grok",
+    creatorId: "evrentkg",
     kind: "community",
-    agent: "ChatGPT Dots",
-    authorName: "Connor",
-    handle: "@ConnorTalksAI",
-    initials: "CT",
+    agent: "Meta Muse",
+    authorName: "Evren",
+    handle: "@evrentkg",
+    initials: "EV",
     avatarSrc:
-      "https://pbs.twimg.com/profile_images/2072770014290059264/WE2Iad86_x96.jpg",
+      "https://pbs.twimg.com/profile_images/2106079199270154240/96dQAZmj_x96.jpg",
+    date: "Dec 21",
+    body: `Muse > Grok Bot on every point
+
+AA index: Muse Spark 1.3 (37) > Grok 4.7 (35)
+Price: $0 > $30/month
+Weekly usage: ~100M tokens > xAI won't even tell you 🤷
+
+so why are you still using Grok Bot?`,
+    replies: "131",
+    reposts: "21",
+    likes: "258",
+    sourceUrl: "https://x.com/evrentkg/status/2134803312243261619",
+  },
+  {
+    id: "x-svpino-duet-apify",
+    creatorId: "svpino",
+    kind: "community",
+    agent: "Claude Duet",
+    authorName: "Santiago",
+    handle: "@svpino",
+    initials: "SV",
+    avatarSrc:
+      "https://pbs.twimg.com/profile_images/1581385027757264898/j5GjtUiq_x96.jpg",
+    date: "Dec 23",
+    body: `This will take you 5 minutes. This is what I do to keep up with everything happening in AI Engineering.
+
+I'm using Claude Duet with the Apify plugin:
+• Claude Duet is the orchestrator
+• It will use Apify to search YouTube, GitHub, and Hacker News
+• Apify will return structured data, including engagement metrics
+• Claude Duet will build the briefing and schedule an email for early in the morning`,
+    replies: "13",
+    reposts: "7",
+    likes: "109",
+    sourceUrl: "https://x.com/svpino/status/2135764941890302327",
+  },
+  {
+    id: "x-raosumukh-instinct-imessage",
+    creatorId: "raosumukh",
+    kind: "community",
+    agent: "Instinct AI",
+    authorName: "Sumukh Rao",
+    handle: "@RaoSumukh",
+    initials: "SR",
+    avatarSrc:
+      "https://pbs.twimg.com/profile_images/2058459564719403008/d2RIck-c_x96.jpg",
     date: "Dec 25",
-    body: `What is the best 24/7 AI Agent?
+    body: `Instinct has gone down the drain after I’ve been forced to use it via iMessage. It doesn’t register some messages, and it’s SLOW AF.
 
-Meta Muse
-ChatGPT Dots
-Claude Duet
-Grok Bot
-
-Be honest…`,
-    replies: "68",
-    reposts: "6",
-    likes: "83",
-    sourceUrl: "https://x.com/ConnorTalksAI/status/2136255165875565026",
+Meta has successfully ensured I stopped using the one AI service I religiously used. And no, I don’t trust Muse.`,
+    replies: "31",
+    reposts: "4",
+    likes: "102",
+    sourceUrl: "https://x.com/RaoSumukh/status/2136447778922668447",
   },
 ];
 
@@ -1640,7 +1743,7 @@ export const AI_GUIDES: AiGuideItem[] = [
       {
         question: "Which ChatGPT plans currently have Dotmail?",
         answer:
-          "ChatGPT Pro ($200/mo) and Business ($25–$30/seat) rolled out first, Enterprise has an admin preview, and Plus ($20/mo) is queued next.",
+          "ChatGPT Plus ($20/mo), Pro ($200/mo), and Business ($25–$30/seat) all support claiming @dotmail.com addresses and asking Dots to email others on your behalf (with you CC'd by default). Enterprise remains in admin preview.",
       },
       {
         question: "Can I change my @dotmail.com address later if it gets spam?",
