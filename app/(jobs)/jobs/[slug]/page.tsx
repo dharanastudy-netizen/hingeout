@@ -36,6 +36,7 @@ import {
   getJobCategory,
   getJobSkills,
 } from "@/lib/jobs-meta";
+import { buildJobPostingJsonLd } from "@/lib/job-schema";
 import {
   getAllJobsFromStore,
   getJobByIdOrSlugFromStore,
@@ -111,36 +112,7 @@ export default async function JobDetailPage({
     .slice(0, 3)
     .map((candidate) => sanitizeJobForUser(candidate, user));
 
-  const employmentTypeMap = {
-    "Full-time": "FULL_TIME",
-    "Part-time": "PART_TIME",
-    Contract: "CONTRACTOR",
-    Internship: "INTERN",
-  } as const;
-
-  const jobPostingJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "JobPosting",
-    title: job.title,
-    description: `${job.description}\n\nRequirements:\n- ${job.requirements.join("\n- ")}`,
-    datePosted: job.postedAt,
-    ...(job.expiresAt ? { validThrough: job.expiresAt } : {}),
-    employmentType: employmentTypeMap[job.type],
-    hiringOrganization: {
-      "@type": "Organization",
-      name: job.company,
-    },
-    jobLocation: {
-      "@type": "Place",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: job.location,
-      },
-    },
-    ...(job.workMode === "Remote" ? { jobLocationType: "TELECOMMUTE" } : {}),
-    url: canonicalUrl,
-    directApply: false,
-  };
+  const jobPostingJsonLd = buildJobPostingJsonLd(job, canonicalUrl);
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",

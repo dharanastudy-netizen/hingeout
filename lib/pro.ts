@@ -78,6 +78,7 @@ export interface ClientSafeJob {
   title: string;
   company: string;
   location: string;
+  country?: string;
   workMode: Job["workMode"];
   type: Job["type"];
   level: Job["level"];
@@ -117,6 +118,7 @@ export function sanitizeJobForUser(
     title: job.title,
     company: job.company,
     location: job.location,
+    ...(job.country ? { country: job.country } : {}),
     workMode: job.workMode,
     type: job.type,
     level: job.level,
