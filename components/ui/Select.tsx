@@ -14,6 +14,7 @@ export function Select({
   leadingIcon,
   wrapperClassName = "",
   className = "",
+  style,
   children,
   ...props
 }: SelectProps) {
@@ -40,7 +41,14 @@ export function Select({
 
         <select
           id={id}
-          className={`min-h-11 w-full appearance-none rounded-xl border border-[#E2E8F0] bg-white py-2.5 pr-9 text-base text-[#0F172A] transition-colors outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 ${
+          style={{
+            WebkitAppearance: "none",
+            MozAppearance: "none",
+            appearance: "none",
+            backgroundImage: "none",
+            ...style,
+          }}
+          className={`min-h-11 w-full appearance-none rounded-xl border border-[#E2E8F0] bg-white py-2.5 pr-9 text-base leading-normal text-[#0F172A] transition-colors outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 sm:text-sm ${
             leadingIcon ? "pl-10" : "pl-3.5"
           } ${className}`}
           {...props}

@@ -49,7 +49,7 @@ export function JobCard({ job }: JobCardProps) {
   }
 
   return (
-    <article className="group flex h-full flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition duration-150 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-md">
+    <article className="group flex h-full w-full min-w-0 flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition duration-150 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-md">
       <div>
         {/* Top Row: Company Logo + Company Name + Bookmark */}
         <div className="flex items-start justify-between gap-3">

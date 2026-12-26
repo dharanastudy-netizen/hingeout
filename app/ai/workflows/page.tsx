@@ -106,6 +106,35 @@ export default function AiWorkflowsDirectoryPage() {
                 </span>
               </Link>
             ))}
+
+            <Link
+              href="/ai/compare"
+              className="group flex flex-col justify-between rounded-2xl border border-blue-200/80 bg-blue-50/40 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-colors hover:border-blue-300 hover:bg-blue-50/70"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-blue-700">
+                    <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />
+                    All 4 US Agents
+                  </span>
+                  <span className="font-mono text-xs">Dec 2026</span>
+                </div>
+                <h3 className="mt-2.5 text-base font-semibold leading-snug text-slate-950 group-hover:text-blue-700">
+                  Compare ChatGPT Dots, Claude Duet, Instinct AI &amp; Meta Muse
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                  Side-by-side USD pricing, messaging channels, 1Password &amp;
+                  Wallet connectors, and workflow selector.
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-600">
+                <span>Open comparison</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                />
+              </span>
+            </Link>
           </div>
         </div>
       </section>

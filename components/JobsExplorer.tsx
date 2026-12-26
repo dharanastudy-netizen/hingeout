@@ -239,7 +239,7 @@ function JobsExplorerInner({
             setVisibleCount(PAGE_SIZE);
           }}
         >
-          <option value="All">All experience levels</option>
+          <option value="All">All levels</option>
           {availableLevels.map((levelOption) => (
             <option key={levelOption} value={levelOption}>
               {levelOption}
@@ -303,7 +303,13 @@ function JobsExplorerInner({
       <search aria-label="Filter job opportunities">
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:p-5">
           <div className="grid gap-3 md:grid-cols-12 md:items-center">
-            <div className="md:col-span-6">
+            <div
+              className={
+                activeFilterCount > 0
+                  ? "md:col-span-6"
+                  : "md:col-span-6 lg:col-span-8"
+              }
+            >
               <label htmlFor="jobs-search-input" className="sr-only">
                 Search jobs by role, company, skill, or location
               </label>
@@ -315,7 +321,7 @@ function JobsExplorerInner({
                   setQuery(event.target.value);
                   setVisibleCount(PAGE_SIZE);
                 }}
-                placeholder="Search title, company, Python, Pune..."
+                placeholder="Search role, company, or city..."
                 leadingIcon={<Search className="h-4 w-4" />}
               />
             </div>
@@ -405,17 +411,15 @@ function JobsExplorerInner({
           {renderFilterControls("desktop")}
         </aside>
 
-        <div className="lg:col-span-9">
+        <div className="min-w-0 lg:col-span-9">
           {visibleJobs.length > 0 ? (
             <>
-              <div className="grid gap-5 md:grid-cols-2">
+              <div className="grid min-w-0 gap-5 md:grid-cols-2">
                 {visibleJobs.map((job, idx) => (
                   <Fragment key={job.slug}>
                     <JobCard job={job} index={idx} />
-                    {!hideAds && idx === 2 ? (
-                      <div className="md:col-span-2">
-                        <AdBanner adSlot="2744547286" />
-                      </div>
+                    {!hideAds && idx === 3 ? (
+                      <AdBanner adSlot="2744547286" className="md:col-span-2" />
                     ) : null}
                   </Fragment>
                 ))}

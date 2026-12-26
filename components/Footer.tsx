@@ -113,7 +113,7 @@ export function Footer() {
               </ul>
             </div>
 
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">
                 Legal &amp; Platform
               </h2>
@@ -139,7 +139,7 @@ export function Footer() {
                 <li>
                   <a
                     href={`mailto:${SITE_CONFIG.contactEmail}`}
-                    className="break-all transition hover:text-[#4F46E5]"
+                    className="break-words transition hover:text-[#4F46E5]"
                   >
                     {SITE_CONFIG.contactEmail}
                   </a>
