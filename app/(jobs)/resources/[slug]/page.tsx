@@ -16,6 +16,10 @@ import {
   AiInterviewComparisonTable,
   AiInterviewStatsGrid,
 } from "@/components/AiInterviewVisuals";
+import {
+  FdeCompAndStackGrid,
+  FdeGrowthAndArchetypes,
+} from "@/components/ForwardDeployedVisuals";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/Button";
 import {
@@ -131,11 +135,16 @@ function renderArticleBlock(block: ArticleBlock, index: number) {
         </aside>
       );
     case "visual":
-      return block.component === "ai-interview-stats" ? (
-        <AiInterviewStatsGrid key={index} />
-      ) : (
-        <AiInterviewComparisonTable key={index} />
-      );
+      switch (block.component) {
+        case "ai-interview-stats":
+          return <AiInterviewStatsGrid key={index} />;
+        case "ai-interview-comparison":
+          return <AiInterviewComparisonTable key={index} />;
+        case "fde-growth-archetypes":
+          return <FdeGrowthAndArchetypes key={index} />;
+        case "fde-comp-stack":
+          return <FdeCompAndStackGrid key={index} />;
+      }
     case "cta":
       return (
         <aside

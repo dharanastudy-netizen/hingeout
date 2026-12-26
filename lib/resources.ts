@@ -14,7 +14,14 @@ export type ArticleBlock =
   | { type: "ul"; items: InlineRun[][] }
   | { type: "ol"; items: Array<{ title: string; body: InlineRun[] }> }
   | { type: "snippet"; label: string; text: string }
-  | { type: "visual"; component: "ai-interview-stats" | "ai-interview-comparison" }
+  | {
+      type: "visual";
+      component:
+        | "ai-interview-stats"
+        | "ai-interview-comparison"
+        | "fde-growth-archetypes"
+        | "fde-comp-stack";
+    }
   | {
       type: "cta";
       heading: string;
@@ -55,6 +62,290 @@ export interface ResourceGuide {
 }
 
 export const RESOURCE_GUIDES: ResourceGuide[] = [
+  {
+    slug: "forward-deployed-engineer-guide",
+    tag: "AI Careers",
+    category: "AI Careers",
+    iconKey: "strategy",
+    title:
+      "Forward Deployed Engineer Roles in 2026: Pay, Skills, and How to Break In",
+    seoTitle: "Forward Deployed Engineer Guide 2026: Pay & Skills",
+    metaDescription:
+      "Learn what a forward deployed engineer does in 2026, verified US pay bands, core AI and coding skills, and how to land the role.",
+    summary:
+      "Explore verified US demand growth, compensation bands, the three archetypes behind the forward deployed engineer title, and a practical prep playbook.",
+    readTime: "7 min read",
+    publishDate: "2026-12-26",
+    updatedAt: "2026-12-26",
+    author: "Vaibhav Singh",
+    primaryKeyword: "forward deployed engineer",
+    tags: [
+      "Forward Deployed Engineer",
+      "AI Careers",
+      "Tech Hiring",
+      "Software Engineering",
+    ],
+    checklist: [
+      "Confirm whether a posting is Builder FDE (60%), Sales Engineer+ (30%), or Internal Tools Builder (10%) before applying.",
+      "Build one end-to-end Python or TypeScript artifact exposing tools cleanly (such as an MCP server or API) with automated evals.",
+      "Verify travel expectations (often 25% to 50%) and org reporting line during your recruiter screen.",
+    ],
+    sections: [
+      {
+        heading: "Why forward deployed engineer demand accelerated in 2026",
+        body: "US postings for forward deployed engineers climbed from roughly 200 in 2024 to more than 5,200 in the first seven months of 2026.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Demand for the forward deployed engineer title has climbed faster than almost any other software role in the US tech market. According to ",
+              {
+                text: "Lightcast labor-market research",
+                href: "https://lightcast.io/resources/blog/forward-deployed-engineer-ai-job",
+                external: true,
+              },
+              " published on September 15, 2026, US job postings for the role jumped from roughly 200 in 2024 to about 1,200 in 2025, and topped 5,200 postings in the first seven months of 2026 alone.",
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "The title started decades ago at companies like ",
+              {
+                text: "Palantir",
+                href: "https://www.palantir.com/careers/",
+                external: true,
+              },
+              ", which embeds software engineers directly with government and enterprise customers. Today, frontier AI labs and B2B startups hire for the same function to turn model prototypes into production systems inside messy customer infrastructure. This guide breaks down verified US compensation, the three distinct archetypes behind the title, required technical skills, and how to prepare for interviews.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "What Is a Forward Deployed Engineer?",
+        body: "A forward deployed engineer embeds directly with enterprise customers to build, integrate, and ship production software inside real operating environments.",
+        blocks: [
+          {
+            type: "snippet",
+            label: "Quick answer",
+            text: "A forward deployed engineer is a software engineer who embeds directly with enterprise customers to build, integrate, and ship production software inside real operating environments. Unlike pure sales engineers who focus on demos, these engineers write production code, manage deployments, diagnose workflow bottlenecks, and feed field insights back to core product teams.",
+          },
+          {
+            type: "p",
+            runs: [
+              "That distinction shows up clearly in real job data. An analysis of 1,000 postings sourced from Revealera by ",
+              {
+                text: "Bloomberry",
+                href: "https://bloomberry.com/blog/i-analyzed-1000-forward-deployed-engineer-jobs/",
+                external: true,
+              },
+              " (updated January 25, 2026) found that job listings grew 1,165% year over year between 2024 and 2025, peaking in October 2025. Even though companies borrow the same title, postings fall into three separate job types:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              [
+                "Builder FDE (60% of postings): Hands-on software engineers embedded with customers to deploy and maintain production systems, often shipping AI agents, integrations, and backend services.",
+              ],
+              [
+                "Sales Engineer+ (30% of postings): Rebranded solutions or sales engineering roles focused on technical demos, proofs of concept, customer training, and handoffs to implementation teams.",
+              ],
+              [
+                "Internal Tools Builder (10% of postings): Go-to-market automation roles building internal workflows and CRM integrations for sales, marketing, and customer success teams rather than external clients.",
+              ],
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "Reading the scope carefully before applying saves hours of mismatched interview prep. Ask early whether the team expects you to ship production repositories or primarily run pre-sales evaluations.",
+            ],
+          },
+          { type: "visual", component: "fde-growth-archetypes" },
+        ],
+      },
+      {
+        heading: "Compensation, Experience, and Travel Expectations in 2026",
+        body: "Bloomberry's 1,000-posting analysis found a median disclosed base salary of $173,816, while Anthropic's live US posting reaches $280,000 to $320,000 before equity.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Verified market disclosures show these positions are paid like engineering roles rather than commissioned sales jobs. In Bloomberry's 1,000-posting sample, the median disclosed base salary came in at $173,816. Seventy percent of listings mentioned equity (commonly ranging from 0.1% to 1.5% at startups), only 8% mentioned on-target earnings (OTE), and 0% of the compensation sample carried a sales quota.",
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "At frontier AI labs, base pay bands climb significantly higher. As of December 2026, ",
+              {
+                text: "Anthropic's live US Forward Deployed Engineer posting",
+                href: "https://job-boards.greenhouse.io/anthropic/jobs/5302966008",
+                external: true,
+              },
+              " on its Applied AI team (New York City, San Francisco, and Seattle) lists a base salary band of $280,000 to $320,000, excluding equity. On the same Greenhouse board, Anthropic's New York Manager, Forward Deployed Engineering posting lists $320,000 to $405,000 in base pay.",
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "Experience requirements skew strongly mid-to-senior. Among postings specifying years of experience in Bloomberry's dataset:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              ["Mid-level (3 to 5 years): 60% of postings, making it the primary hiring band."],
+              ["Senior (6 to 8 years): 20% of postings, typically tied to high-stakes enterprise accounts."],
+              ["Entry-level (0 to 2 years): 12% of postings, concentrated in structured graduate or early-career programs."],
+              ["Staff+ (9+ years): 8% of postings, focused on strategic deployments and cross-team patterns."],
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "Organizationally, 45% of postings place the role inside a dedicated FDE team, 38% sit inside the core engineering organization, 14% sit under go-to-market or sales, and 7% each reference customer success or professional services. Notice also the travel trade-off: Anthropic's US posting estimates 25% customer-site travel alongside at least 25% in-office attendance, while its ",
+              {
+                text: "London FDE posting",
+                href: "https://job-boards.greenhouse.io/anthropic/jobs/5423029008",
+                external: true,
+              },
+              " explicitly lists 25% to 50% travel to build in person with customers.",
+            ],
+          },
+          {
+            type: "cta",
+            heading: "Targeting applied AI and production engineering roles?",
+            body: "Compare active openings and research hiring teams directly on HingeOut before tailoring your application.",
+            primaryHref: "/jobs",
+            primaryLabel: "Explore Open Roles",
+            secondaryHref: "/companies",
+            secondaryLabel: "Browse Companies",
+          },
+        ],
+      },
+      {
+        heading: "What Skills Do Forward Deployed Engineer Roles Require?",
+        body: "Postings prioritize Python (66%), TypeScript (35%), AI agents (35%), AWS (32%), and LLM experience (31%) over traditional ML research frameworks.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Lightcast's research shows how sharply the top five requested skills diverge from traditional software engineering. Both roles list software engineering and communication as core foundations, yet three of their top five skills differ completely:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              [
+                "More common for FDE postings: Artificial intelligence, workflow management, and Python. Lightcast notes that AI and workflow management do not appear in the top 20 skills requested for traditional software engineers, and Python ranks sixth for traditional software engineers instead of inside the top five.",
+              ],
+              [
+                "More common for traditional SWE postings: Computer science, agile methodology, and software development. Computer science drops from second for traditional software engineers to sixth for FDEs, while agile methodology and general software development do not appear inside the FDE top 20.",
+              ],
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "In Bloomberry's posting breakdown, the concrete technical stack reflects full-stack AI delivery rather than research model training:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              ["Languages: Python appears in 66% of postings, followed by TypeScript in 35%."],
+              ["Cloud and containers: AWS (32%), GCP (22%), Azure (18%), Kubernetes (14%), and Docker (12%)."],
+              ["Applied AI stack: AI agents (35%), LLM experience (31%), retrieval-augmented generation or RAG (12%), OpenAI (8%), Anthropic/Claude (7%), LangChain (4%), and LlamaIndex (2%)."],
+              ["Traditional ML frameworks: PyTorch (6%) and TensorFlow (4%) appear far less often than agentic and LLM application skills."],
+            ],
+          },
+          { type: "visual", component: "fde-comp-stack" },
+          {
+            type: "p",
+            runs: [
+              "Live enterprise requirements echo that pattern. Anthropic's US Applied AI posting asks candidates with 4+ years of technical customer-facing or software engineering experience to work inside customer systems and ship concrete production artifacts, specifically Model Context Protocol (MCP) servers, sub-agents, and agent skills. Meanwhile, 79% of postings in Bloomberry's study do not restrict candidates to a single customer industry, rewarding engineers who adapt quickly to unfamiliar domains.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "How to Prepare for Forward Deployed Engineer Interviews",
+        body: "Balance production engineering speed with customer-facing scoping clarity, end-to-end tool artifacts, and reliable fallback paths.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Preparing for a forward deployed engineer loop requires balancing production engineering speed with customer-facing clarity. Pair this targeted plan with our ",
+              { text: "career resources and interview guides", href: "/resources" },
+              " to tighten your resume, system design notes, and coding workflow before applying.",
+            ],
+          },
+          {
+            type: "ol",
+            items: [
+              {
+                title: "Ship One End-to-End Customer-Style Artifact",
+                body: [
+                  "Skip toy notebooks. Build a small, working service in Python or TypeScript that connects an LLM to real structured data, exposes tools cleanly (for example, via an MCP server or REST API), handles auth and rate limits, and runs automated evaluation checks on sample failure cases. Deploy it to AWS, GCP, or Docker so you can walk interviewers through latency, error recovery, and observability trade-offs.",
+                ],
+              },
+              {
+                title: "Practice Translating Ambiguous Problems Into Scoped Milestones",
+                body: [
+                  "FDE interviews rarely hand over a neatly formatted specification. Practice taking a vague business prompt (such as automating document triage or connecting an internal ticketing system) and breaking it into three clear pieces: data boundaries, minimum viable production slice, and measurable success criteria. State assumptions out loud before touching code.",
+                ],
+              },
+              {
+                title: "Screen Roles Against the Three Archetypes",
+                body: [
+                  "Before investing time in a multi-round loop, verify which of the three FDE definitions a company actually hires for. Ask your recruiter whether the role merges code into production repositories every week, who the team reports to (engineering, dedicated FDE leader, or sales), and what percentage of time requires customer travel versus remote or hybrid office work.",
+                ],
+              },
+              {
+                title: "Demonstrate Full-Stack Pragmatism and Reliability",
+                body: [
+                  "Because TypeScript appears alongside Python in more than a third of postings, show that you can move across API boundaries, build a clean internal dashboard when needed, and harden non-deterministic model outputs with validation, retries, and fallback paths. Hiring managers value reliable delivery over clever abstractions.",
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question:
+          "What is the average salary for a forward deployed engineer in the US?",
+        answer:
+          "Bloomberry's 2026 analysis of 1,000 postings found a median disclosed base salary of $173,816, with 70% of roles mentioning equity. At frontier AI labs such as Anthropic, live US base salary bands reach $280,000 to $320,000 for individual contributors before equity.",
+      },
+      {
+        question: "How fast are forward deployed engineer jobs growing?",
+        answer:
+          "Lightcast reports that US job postings grew from approximately 200 in 2024 to roughly 1,200 in 2025, then crossed 5,200 postings in the first seven months of 2026 alone. Separate Revealera data analyzed by Bloomberry recorded 1,165% year-over-year growth between 2024 and 2025.",
+      },
+      {
+        question:
+          "Is a forward deployed engineer the same as a sales engineer?",
+        answer:
+          "No. While roughly 30% of listings rebrand solutions or sales engineering under the same title, 60% are Builder FDE roles focused on writing and deploying production software directly inside customer environments. In Bloomberry's compensation sample, 0% carried a sales quota.",
+      },
+      {
+        question:
+          "Do forward deployed engineers need machine learning research experience?",
+        answer:
+          "Usually not. Traditional ML frameworks like PyTorch (6%) and TensorFlow (4%) appear far less often in postings than AI agents (35%), LLM experience (31%), Python (66%), and TypeScript (35%). Employers prioritize production integration, workflow design, and reliability over training foundation models from scratch.",
+      },
+      {
+        question:
+          "How much travel do forward deployed engineer roles require?",
+        answer:
+          "Travel varies by company and geography. Anthropic's US Applied AI posting estimates roughly 25% customer-site travel alongside at least 25% office attendance, whereas its London posting lists 25% to 50% travel to build directly with enterprise teams in person.",
+      },
+    ],
+  },
   {
     slug: "ai-assisted-coding-interviews-guide",
     tag: "AI Interviews",
