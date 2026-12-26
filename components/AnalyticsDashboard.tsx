@@ -789,7 +789,7 @@ export function AnalyticsDashboard() {
                   </caption>
                   <thead className="bg-[#F1F5F9] text-left text-xs font-semibold uppercase tracking-wider text-[#475569]">
                     <tr>
-                      <th className="px-4 py-3">Email</th>
+                      <th className="px-4 py-3">Subscriber</th>
                       <th className="px-4 py-3">Fields</th>
                       <th className="px-4 py-3">Role Type</th>
                       <th className="px-4 py-3">Source Job</th>
@@ -800,10 +800,27 @@ export function AnalyticsDashboard() {
                     {data.newsletterSummary.recentSubscribers.map((sub) => (
                       <tr key={sub.email} className="hover:bg-[#F8FAFC]">
                         <td
-                          data-label="Email"
+                          data-label="Subscriber"
                           className="px-4 py-3 font-medium text-[#0F172A]"
                         >
-                          <div>{sub.email}</div>
+                          {sub.name ? (
+                            <div className="font-semibold text-[#0F172A]">
+                              {sub.name}
+                            </div>
+                          ) : null}
+                          <div className="text-xs text-[#475569]">
+                            {sub.email}
+                          </div>
+                          {sub.college ? (
+                            <div className="text-xs text-[#64748B]">
+                              {sub.college}
+                            </div>
+                          ) : null}
+                          {sub.phone ? (
+                            <div className="font-mono text-xs text-[#64748B]">
+                              {sub.phone}
+                            </div>
+                          ) : null}
                           {sub.status !== "active" ? (
                             <span className="text-xs text-[#94A3B8]">
                               ({sub.status})

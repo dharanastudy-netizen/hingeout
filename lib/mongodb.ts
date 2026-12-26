@@ -56,6 +56,9 @@ export interface MongoEarlyAccessRecord {
 
 export interface MongoNewsletterSubscriberRecord {
   email: string;
+  name?: string;
+  college?: string;
+  phone?: string;
   fields: NewsletterFieldKey[];
   rolePreference: NewsletterRolePreference;
   sourceJobSlug: string;
@@ -283,6 +286,9 @@ export async function getEarlyAccessSignupsFromMongo(
 
 export interface UpsertNewsletterInput {
   email: string;
+  name?: string;
+  college?: string;
+  phone?: string;
   fields: NewsletterFieldKey[];
   rolePreference: NewsletterRolePreference;
   sourceJobSlug: string;
@@ -304,21 +310,27 @@ export async function saveNewsletterSubscriberToMongo(
       "newsletter_subscribers",
     );
 
+    const setFields: Partial<MongoNewsletterSubscriberRecord> = {
+      rolePreference: input.rolePreference,
+      sourceJobSlug: input.sourceJobSlug,
+      sourceJobTitle: input.sourceJobTitle,
+      sourceCompany: input.sourceCompany,
+      sourceCategory: input.sourceCategory,
+      status: "active",
+      updatedAt: input.nowIso,
+    };
+
+    if (input.name) setFields.name = input.name;
+    if (input.college) setFields.college = input.college;
+    if (input.phone) setFields.phone = input.phone;
+
     const result = await col.updateOne(
       { email: input.email },
       {
         $addToSet: {
           fields: { $each: input.fields },
         },
-        $set: {
-          rolePreference: input.rolePreference,
-          sourceJobSlug: input.sourceJobSlug,
-          sourceJobTitle: input.sourceJobTitle,
-          sourceCompany: input.sourceCompany,
-          sourceCategory: input.sourceCategory,
-          status: "active",
-          updatedAt: input.nowIso,
-        },
+        $set: setFields,
         $setOnInsert: {
           email: input.email,
           unsubscribeToken: input.unsubscribeToken,

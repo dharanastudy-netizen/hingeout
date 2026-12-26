@@ -63,6 +63,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const name = sanitizeField(body.name, 100);
+  const college = sanitizeField(body.college, 160);
+  const rawPhone = sanitizeField(body.phone, 24);
+  const normalizedPhone = rawPhone ? rawPhone.replace(/[\s().-]/g, "") : "";
+  if (rawPhone && !/^\+?\d{7,15}$/.test(normalizedPhone)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Please enter a valid phone number or leave it blank.",
+      },
+      { status: 400 },
+    );
+  }
+
   const rawFields = Array.isArray(body.fields) ? body.fields : [];
   const fields: NewsletterFieldKey[] = [];
   for (const item of rawFields) {
@@ -105,6 +119,9 @@ export async function POST(request: NextRequest) {
       "[newsletter] MONGODB_URI is not set; logging newsletter subscription locally:",
       {
         email,
+        name: name || undefined,
+        college: college || undefined,
+        phone: normalizedPhone || undefined,
         fields,
         rolePreference,
         sourceJobSlug,
@@ -123,6 +140,9 @@ export async function POST(request: NextRequest) {
   const unsubscribeToken = randomBytes(24).toString("hex");
   const result = await saveNewsletterSubscriberToMongo({
     email,
+    name: name || undefined,
+    college: college || undefined,
+    phone: normalizedPhone || undefined,
     fields,
     rolePreference,
     sourceJobSlug,

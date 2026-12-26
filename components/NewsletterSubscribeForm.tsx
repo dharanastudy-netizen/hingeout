@@ -1,6 +1,15 @@
 "use client";
 
-import { Check, CheckCircle2, Mail, MessageCircle, Sparkles } from "lucide-react";
+import {
+  Check,
+  CheckCircle2,
+  GraduationCap,
+  Mail,
+  MessageCircle,
+  Smartphone,
+  Sparkles,
+  User,
+} from "lucide-react";
 import { useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -33,6 +42,9 @@ export function NewsletterSubscribeForm({
   onSubscribed,
 }: NewsletterSubscribeFormProps) {
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [college, setCollege] = useState("");
+  const [phone, setPhone] = useState("");
   const [selectedFields, setSelectedFields] = useState<NewsletterFieldKey[]>([
     defaultField,
   ]);
@@ -40,6 +52,7 @@ export function NewsletterSubscribeForm({
     useState<NewsletterRolePreference>("both");
   const [website, setWebsite] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();
+  const [phoneError, setPhoneError] = useState<string | undefined>();
   const [fieldError, setFieldError] = useState<string | undefined>();
   const [serverError, setServerError] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -70,12 +83,20 @@ export function NewsletterSubscribeForm({
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setEmailError(undefined);
+    setPhoneError(undefined);
     setFieldError(undefined);
     setServerError(undefined);
 
     const trimmedEmail = email.trim().toLowerCase();
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setEmailError("Please enter a valid email address.");
+      return;
+    }
+
+    const trimmedPhone = phone.trim();
+    const normalizedPhone = trimmedPhone.replace(/[\s().-]/g, "");
+    if (trimmedPhone && !/^\+?\d{7,15}$/.test(normalizedPhone)) {
+      setPhoneError("Enter a valid phone number or leave it blank.");
       return;
     }
 
@@ -93,6 +114,9 @@ export function NewsletterSubscribeForm({
         },
         body: JSON.stringify({
           email: trimmedEmail,
+          name: name.trim(),
+          college: college.trim(),
+          phone: trimmedPhone,
           fields: selectedFields,
           rolePreference,
           sourceJobSlug,
@@ -277,6 +301,55 @@ export function NewsletterSubscribeForm({
         error={emailError}
         leadingIcon={<Mail className="h-4 w-4" />}
         required
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Input
+          id={`${emailInputId}-name`}
+          name="name"
+          type="text"
+          label="Name (optional)"
+          placeholder="Your full name"
+          autoComplete="name"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            if (serverError) setServerError(undefined);
+          }}
+          leadingIcon={<User className="h-4 w-4" />}
+        />
+
+        <Input
+          id={`${emailInputId}-college`}
+          name="college"
+          type="text"
+          label="College name (optional)"
+          placeholder="Your college or university"
+          value={college}
+          onChange={(e) => {
+            setCollege(e.target.value);
+            if (serverError) setServerError(undefined);
+          }}
+          leadingIcon={<GraduationCap className="h-4 w-4" />}
+        />
+      </div>
+
+      <Input
+        id={`${emailInputId}-phone`}
+        name="phone"
+        type="tel"
+        label="WhatsApp / Phone number (optional)"
+        placeholder="+91 98765 43210"
+        autoComplete="tel"
+        value={phone}
+        onChange={(e) => {
+          setPhone(e.target.value);
+          if (phoneError) setPhoneError(undefined);
+          if (serverError) setServerError(undefined);
+        }}
+        error={phoneError}
+        hint="Optional — only for urgent off-campus job drops."
+        leadingIcon={<Smartphone className="h-4 w-4" />}
       />
 
       {serverError ? (
