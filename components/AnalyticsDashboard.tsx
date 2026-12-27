@@ -15,10 +15,10 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { Button, buttonStyles } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { AnalyticsSummary, TimeframeKey } from "@/lib/analytics";
 import type {
@@ -50,18 +50,13 @@ const TIMEFRAMES: Array<{ key: TimeframeKey; label: string }> = [
 ];
 
 export function AnalyticsDashboard() {
+  const router = useRouter();
   const [timeframe, setTimeframe] = useState<TimeframeKey>("30d");
   const [loading, setLoading] = useState(true);
   const [authRequired, setAuthRequired] = useState(false);
-  const [misconfigured, setMisconfigured] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<AnalyticsApiResponse | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(true);
-
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [loginPending, setLoginPending] = useState(false);
-  const [loginError, setLoginError] = useState<string | null>(null);
 
   const fetchAnalytics = useCallback(
     async (range: TimeframeKey, silent = false) => {
@@ -74,9 +69,8 @@ export function AnalyticsDashboard() {
         });
         const payload = (await res.json()) as AnalyticsApiResponse;
 
-        if (res.status === 401 || payload.locked) {
+        if (res.status === 401 || res.status === 403 || payload.locked) {
           setAuthRequired(true);
-          setMisconfigured(Boolean(payload.misconfigured));
           setData(null);
           return;
         }
@@ -108,9 +102,8 @@ export function AnalyticsDashboard() {
         const payload = (await res.json()) as AnalyticsApiResponse;
         if (!active) return;
 
-        if (res.status === 401 || payload.locked) {
+        if (res.status === 401 || res.status === 403 || payload.locked) {
           setAuthRequired(true);
-          setMisconfigured(Boolean(payload.misconfigured));
           setData(null);
           return;
         }
@@ -147,36 +140,10 @@ export function AnalyticsDashboard() {
     return () => clearInterval(interval);
   }, [autoRefresh, authRequired, fetchAnalytics, timeframe]);
 
-  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setLoginPending(true);
-    setLoginError(null);
-
-    try {
-      const res = await fetch("/api/analytics", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-      const payload = (await res.json()) as { error?: string; ok?: boolean };
-      if (!res.ok || !payload.ok) {
-        setLoginError(payload.error || "Sign in failed.");
-        return;
-      }
-
-      setPassword("");
-      await fetchAnalytics(timeframe);
-    } catch {
-      setLoginError("Unable to reach authentication service.");
-    } finally {
-      setLoginPending(false);
-    }
-  }
-
   async function handleSignOut() {
-    await fetch("/api/analytics", { method: "DELETE" });
-    setAuthRequired(true);
-    setData(null);
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
   }
 
   if (loading && !data && !authRequired) {
@@ -202,73 +169,27 @@ export function AnalyticsDashboard() {
 
   if (authRequired) {
     return (
-      <div className="mx-auto max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs sm:p-8">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
+      <div className="mx-auto max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center shadow-xs sm:p-8">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
           <Lock aria-hidden="true" className="h-5 w-5" />
         </div>
 
         <h2 className="mt-4 text-xl font-semibold text-[#0F172A]">
-          Sign in to Visitor Dashboard
+          Admin Session Required
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
-          Enter your administrator credentials to view live traffic, job views, and
-          external apply metrics.
+          Sign in with your configured admin account to view visitor and
+          conversion analytics.
         </p>
 
-        {misconfigured ? (
-          <div
-            role="status"
-            className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-medium text-[#D97706]"
+        <div className="mt-6">
+          <Link
+            href="/login?next=/dashboard"
+            className={buttonStyles({ variant: "primary", size: "md", fullWidth: true })}
           >
-            Dashboard credentials are not configured. Set{" "}
-            <code>DASHBOARD_PASSWORD</code> in environment variables.
-          </div>
-        ) : null}
-
-        <form onSubmit={handleLogin} className="mt-6 space-y-4">
-          <Input
-            id="dash-username"
-            name="username"
-            type="email"
-            label="Admin email"
-            placeholder="admin@hingeout.com"
-            required
-            autoComplete="username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-          />
-
-          <Input
-            id="dash-password"
-            name="password"
-            type="password"
-            label="Password"
-            placeholder="••••••••"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-
-          {loginError ? (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
-            >
-              {loginError}
-            </p>
-          ) : null}
-
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            fullWidth
-            disabled={loginPending || misconfigured}
-          >
-            {loginPending ? "Signing in..." : "Sign In"}
-          </Button>
-        </form>
+            Sign in as Admin
+          </Link>
+        </div>
       </div>
     );
   }

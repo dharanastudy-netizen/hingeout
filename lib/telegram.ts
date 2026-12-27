@@ -42,9 +42,15 @@ export async function sendTelegramMessage(
   }
 }
 
-export function formatProJobTelegramHtml(job: Job): string {
+export function formatProJobTelegramHtml(
+  job: Job,
+  deliveryId?: string,
+): string {
   const jobPathId = job.id || job.slug;
-  const url = `${SITE_CONFIG.url}/jobs/${jobPathId}`;
+  const baseUrl = `${SITE_CONFIG.url}/jobs/${jobPathId}`;
+  const url = deliveryId
+    ? `${baseUrl}?tg=${encodeURIComponent(deliveryId)}`
+    : baseUrl;
   const batches =
     job.eligibleBatches && job.eligibleBatches.length > 0
       ? job.eligibleBatches.join(", ")

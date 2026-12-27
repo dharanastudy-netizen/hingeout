@@ -1,4 +1,4 @@
-import { Briefcase, CreditCard, ShieldAlert } from "lucide-react";
+import { BarChart3, Briefcase, CreditCard, Send, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/Button";
@@ -53,10 +53,17 @@ export function AdminShell({
   adminEmail,
   children,
 }: {
-  activeTab: "jobs" | "payments";
+  activeTab: "jobs" | "payments" | "telegram" | "analytics";
   adminEmail: string;
   children: ReactNode;
 }) {
+  const titleByTab = {
+    jobs: "Manage Jobs & Telegram Alerts",
+    payments: "Verify UPI Payments",
+    telegram: "Telegram Bot & Delivery Log",
+    analytics: "Visitor & Conversion Analytics",
+  } as const;
+
   return (
     <div className="bg-[#F8FAFC] py-10 sm:py-12">
       <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
@@ -66,9 +73,7 @@ export function AdminShell({
               HingeOut Pro Admin
             </p>
             <h1 className="mt-1 text-2xl font-bold text-[#0F172A]">
-              {activeTab === "jobs"
-                ? "Manage Jobs & Telegram Alerts"
-                : "Verify UPI Payments"}
+              {titleByTab[activeTab]}
             </h1>
             <p className="mt-1 text-xs text-[#475569]">
               Signed in as <strong>{adminEmail}</strong>
@@ -97,10 +102,24 @@ export function AdminShell({
               <span>Pending Payments</span>
             </Link>
             <Link
-              href="/dashboard"
-              className={buttonStyles({ variant: "ghost", size: "sm" })}
+              href="/admin/telegram"
+              className={buttonStyles({
+                variant: activeTab === "telegram" ? "primary" : "outline",
+                size: "sm",
+              })}
             >
-              Analytics
+              <Send aria-hidden="true" className="h-4 w-4" />
+              <span>Telegram Bot</span>
+            </Link>
+            <Link
+              href="/dashboard"
+              className={buttonStyles({
+                variant: activeTab === "analytics" ? "primary" : "outline",
+                size: "sm",
+              })}
+            >
+              <BarChart3 aria-hidden="true" className="h-4 w-4" />
+              <span>Analytics</span>
             </Link>
           </div>
         </header>

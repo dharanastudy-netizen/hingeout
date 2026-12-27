@@ -19,6 +19,48 @@ import type {
 import { PRO_PLANS, type ProPlanId } from "@/lib/pro";
 
 export type PaymentStatus = "pending" | "approved" | "rejected";
+export type TelegramDeliveryStatus = "delivered" | "blocked" | "failed";
+
+export interface MongoTelegramDeliveryRecord {
+  id?: string;
+  jobSlug: string;
+  jobTitle: string;
+  company: string;
+  userEmail: string;
+  status: TelegramDeliveryStatus;
+  sentAt: string;
+  clickedAt?: string;
+}
+
+interface MongoTelegramDeliveryDoc {
+  _id?: ObjectId;
+  jobSlug: string;
+  jobTitle: string;
+  company: string;
+  userEmail: string;
+  status: TelegramDeliveryStatus;
+  sentAt: Date;
+  clickedAt?: string;
+}
+
+export interface TelegramBotMonitorData {
+  stats: {
+    totalConnectedUsers: number;
+    activeProConnected: number;
+    activeProTotal: number;
+    freeConnected: number;
+    delivered30d: number;
+    clicked30d: number;
+    blockedOrFailed30d: number;
+  };
+  users: Array<{
+    email: string;
+    isProActive: boolean;
+    proExpiresAt: string | null;
+    telegramConnected: boolean;
+  }>;
+  deliveries: MongoTelegramDeliveryRecord[];
+}
 
 export interface MongoPaymentRecord {
   id?: string;
@@ -171,6 +213,13 @@ async function ensureIndexes(db: Db): Promise<void> {
         .createIndexes([
           { key: { createdAt: -1 } },
           { key: { agent: 1, createdAt: -1 } },
+        ]),
+      db
+        .collection("telegram_deliveries")
+        .createIndexes([
+          { key: { sentAt: 1 }, expireAfterSeconds: 30 * 24 * 60 * 60 },
+          { key: { status: 1, sentAt: -1 } },
+          { key: { jobSlug: 1, sentAt: -1 } },
         ]),
     ])
       .then(() => undefined)
@@ -1303,5 +1352,170 @@ export async function rejectPaymentInMongo(paymentId: string): Promise<{
   } catch (error) {
     console.error("[mongodb] Failed to reject payment:", error);
     return { ok: false, error: "Failed to reject payment." };
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Minimal Telegram Delivery & Bot Usage Helpers (30-Day TTL Auto-Cleanup)   */
+/* -------------------------------------------------------------------------- */
+
+export async function recordTelegramDeliveriesInMongo(
+  entries: Array<{
+    _id: ObjectId;
+    jobSlug: string;
+    jobTitle: string;
+    company: string;
+    userEmail: string;
+    status: TelegramDeliveryStatus;
+    sentAt: Date;
+  }>,
+): Promise<void> {
+  if (entries.length === 0) return;
+  try {
+    const db = await getMongoDb();
+    if (!db) return;
+
+    await db
+      .collection<MongoTelegramDeliveryDoc>("telegram_deliveries")
+      .insertMany(entries, { ordered: false });
+  } catch (error) {
+    console.error("[mongodb] Failed to log Telegram deliveries:", error);
+  }
+}
+
+export async function markTelegramDeliveryClickedInMongo(
+  deliveryId: string,
+  jobSlug: string,
+): Promise<void> {
+  if (!ObjectId.isValid(deliveryId) || !jobSlug) return;
+  try {
+    const db = await getMongoDb();
+    if (!db) return;
+
+    await db
+      .collection<MongoTelegramDeliveryDoc>("telegram_deliveries")
+      .updateOne(
+        {
+          _id: new ObjectId(deliveryId),
+          jobSlug,
+          clickedAt: { $exists: false },
+        },
+        {
+          $set: { clickedAt: new Date().toISOString() },
+        },
+      );
+  } catch (error) {
+    console.error("[mongodb] Failed to mark Telegram click:", error);
+  }
+}
+
+export async function getTelegramBotMonitorData(
+  limit = 50,
+): Promise<TelegramBotMonitorData | null> {
+  try {
+    const db = await getMongoDb();
+    if (!db) return null;
+
+    const nowMs = Date.now();
+    const deliveriesCol = db.collection<MongoTelegramDeliveryDoc>(
+      "telegram_deliveries",
+    );
+
+    const [
+      userDocs,
+      recentDeliveryDocs,
+      delivered30d,
+      clicked30d,
+      blockedOrFailed30d,
+    ] = await Promise.all([
+      db
+        .collection<StoredUserRecord>("users")
+        .find({
+          $or: [{ telegramChatId: { $ne: null } }, { isPro: true }],
+        })
+        .project<{
+          email: string;
+          isPro?: boolean;
+          proExpiresAt?: string | null;
+          telegramChatId?: string | null;
+        }>({
+          email: 1,
+          isPro: 1,
+          proExpiresAt: 1,
+          telegramChatId: 1,
+        })
+        .sort({ updatedAt: -1 })
+        .limit(100)
+        .toArray(),
+      deliveriesCol.find({}).sort({ sentAt: -1 }).limit(limit).toArray(),
+      deliveriesCol.countDocuments({ status: "delivered" }),
+      deliveriesCol.countDocuments({ clickedAt: { $exists: true } }),
+      deliveriesCol.countDocuments({ status: { $in: ["blocked", "failed"] } }),
+    ]);
+
+    let totalConnectedUsers = 0;
+    let activeProConnected = 0;
+    let activeProTotal = 0;
+    let freeConnected = 0;
+
+    const users = userDocs.map((doc) => {
+      const expiresMs = doc.proExpiresAt
+        ? new Date(doc.proExpiresAt).getTime()
+        : 0;
+      const isProActive = Boolean(
+        doc.isPro && Number.isFinite(expiresMs) && expiresMs > nowMs,
+      );
+      const telegramConnected = Boolean(doc.telegramChatId);
+
+      if (isProActive) activeProTotal += 1;
+      if (telegramConnected) {
+        totalConnectedUsers += 1;
+        if (isProActive) {
+          activeProConnected += 1;
+        } else {
+          freeConnected += 1;
+        }
+      }
+
+      return {
+        email: doc.email,
+        isProActive,
+        proExpiresAt: doc.proExpiresAt ?? null,
+        telegramConnected,
+      };
+    });
+
+    const deliveries: MongoTelegramDeliveryRecord[] = recentDeliveryDocs.map(
+      (doc) => ({
+        id: doc._id?.toString(),
+        jobSlug: doc.jobSlug,
+        jobTitle: doc.jobTitle,
+        company: doc.company,
+        userEmail: doc.userEmail,
+        status: doc.status,
+        sentAt:
+          doc.sentAt instanceof Date
+            ? doc.sentAt.toISOString()
+            : String(doc.sentAt),
+        clickedAt: doc.clickedAt,
+      }),
+    );
+
+    return {
+      stats: {
+        totalConnectedUsers,
+        activeProConnected,
+        activeProTotal,
+        freeConnected,
+        delivered30d,
+        clicked30d,
+        blockedOrFailed30d,
+      },
+      users,
+      deliveries,
+    };
+  } catch (error) {
+    console.error("[mongodb] Failed to load Telegram monitor data:", error);
+    return null;
   }
 }

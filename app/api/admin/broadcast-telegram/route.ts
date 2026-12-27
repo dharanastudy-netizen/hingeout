@@ -1,3 +1,4 @@
+import { ObjectId } from "mongodb";
 import { NextRequest, NextResponse } from "next/server";
 import type { Job } from "@/data/jobs";
 import { isAdminOrCronRequest } from "@/lib/admin-auth";
@@ -7,6 +8,8 @@ import {
   findUnbroadcastedProJobsSince,
   getActiveProTelegramSubscribers,
   markJobsTelegramBroadcasted,
+  recordTelegramDeliveriesInMongo,
+  type TelegramDeliveryStatus,
 } from "@/lib/mongodb";
 import { formatProJobTelegramHtml, sendTelegramMessage } from "@/lib/telegram";
 
@@ -67,24 +70,50 @@ export async function POST(request: NextRequest) {
 
   const subscribers = await getActiveProTelegramSubscribers();
   const blockedChatIds = new Set<string>();
+  const deliveryLogs: Array<{
+    _id: ObjectId;
+    jobSlug: string;
+    jobTitle: string;
+    company: string;
+    userEmail: string;
+    status: TelegramDeliveryStatus;
+    sentAt: Date;
+  }> = [];
   let sentCount = 0;
   let failedCount = 0;
 
   for (const job of jobsToBroadcast) {
-    const htmlMessage = formatProJobTelegramHtml(job);
-
     for (const sub of subscribers) {
       if (blockedChatIds.has(sub.telegramChatId)) continue;
 
+      const deliveryId = new ObjectId();
+      const htmlMessage = formatProJobTelegramHtml(
+        job,
+        deliveryId.toHexString(),
+      );
       const result = await sendTelegramMessage(sub.telegramChatId, htmlMessage);
+
+      let deliveryStatus: TelegramDeliveryStatus = "failed";
       if (result.ok) {
+        deliveryStatus = "delivered";
         sentCount += 1;
       } else if (result.status === 403) {
+        deliveryStatus = "blocked";
         blockedChatIds.add(sub.telegramChatId);
         await clearTelegramChatIdByChatId(sub.telegramChatId);
       } else {
         failedCount += 1;
       }
+
+      deliveryLogs.push({
+        _id: deliveryId,
+        jobSlug: job.slug,
+        jobTitle: job.title,
+        company: job.company,
+        userEmail: sub.email,
+        status: deliveryStatus,
+        sentAt: new Date(),
+      });
 
       await sleep(TELEGRAM_THROTTLE_MS);
     }
@@ -93,7 +122,10 @@ export async function POST(request: NextRequest) {
   const broadcastedIds = jobsToBroadcast
     .map((job) => job.id)
     .filter((id): id is string => Boolean(id));
-  await markJobsTelegramBroadcasted(broadcastedIds);
+  await Promise.all([
+    markJobsTelegramBroadcasted(broadcastedIds),
+    recordTelegramDeliveriesInMongo(deliveryLogs),
+  ]);
 
   return NextResponse.json({
     ok: true,

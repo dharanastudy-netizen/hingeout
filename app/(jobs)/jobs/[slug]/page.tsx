@@ -41,6 +41,7 @@ import {
   getAllJobsFromStore,
   getJobByIdOrSlugFromStore,
 } from "@/lib/jobs-store";
+import { markTelegramDeliveryClickedInMongo } from "@/lib/mongodb";
 import { isUserPro, sanitizeJobForUser } from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
@@ -48,10 +49,12 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ tg?: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const job = await getJobByIdOrSlugFromStore(slug);
   if (!job) {
     return {
@@ -66,6 +69,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    ...(query?.tg ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: canonicalUrl,
     },
@@ -80,10 +84,12 @@ export async function generateMetadata({
 
 export default async function JobDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ tg?: string }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const [rawJob, user, allJobs] = await Promise.all([
     getJobByIdOrSlugFromStore(slug),
     getAuthenticatedUser(),
@@ -91,6 +97,10 @@ export default async function JobDetailPage({
   ]);
 
   if (!rawJob) notFound();
+
+  if (query?.tg) {
+    void markTelegramDeliveryClickedInMongo(query.tg, rawJob.slug);
+  }
 
   const job = sanitizeJobForUser(rawJob, user);
   const userIsPro = isUserPro(user);

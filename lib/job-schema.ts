@@ -57,6 +57,7 @@ const CITY_REGION_BY_COUNTRY: Record<string, Record<string, string>> = {
     bengaluru: "Karnataka",
     hyderabad: "Telangana",
     pune: "Maharashtra",
+    thane: "Maharashtra",
     mumbai: "Maharashtra",
     chennai: "Tamil Nadu",
     gurgaon: "Haryana",

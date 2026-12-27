@@ -42,6 +42,90 @@ export interface Job {
  */
 export const jobs: Job[] = [
   {
+    slug: "paypal-machine-learning-ai-intern-bangalore-chennai",
+    title: "Machine Learning, AI Intern",
+    company: "PayPal",
+    location: "Bangalore / Chennai, India",
+    workMode: "Hybrid",
+    type: "Internship",
+    level: "Fresher",
+    salary: "₹1 Lakh / month (Expected)",
+    description:
+      "PayPal Off Campus is hiring freshers pursuing a Bachelor's or Master's degree for the Machine Learning, AI Intern role across Bangalore and Chennai, India. Work on applied machine learning models, AI pipelines, and global payments intelligence.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree",
+      "Experience: Fresher",
+      "Stipend: ₹1,00,000 / month (Expected)",
+      "Location: Bangalore / Chennai, India",
+      "Strong Python, machine learning fundamentals, data structures, and applied AI skills",
+    ],
+    applyUrl: "https://paypal.eightfold.ai/careers/job/274924213809",
+    postedAt: "2026-12-27",
+  },
+  {
+    slug: "red-hat-apprentice-associate-data-scientist-ai-data-pune",
+    title: "Apprentice – Associate Data Scientist (AI & Data)",
+    company: "Red Hat",
+    location: "Pune, India",
+    workMode: "On-site",
+    type: "Internship",
+    level: "Fresher",
+    salary: "₹6 – ₹8 LPA",
+    eligibleBatches: ["2026"],
+    description:
+      "Red Hat Off Campus 2026 is hiring 2026 batch freshers with B.E / B.Tech degrees for the Apprentice – Associate Data Scientist (AI & Data) role in Pune, India. Build applied AI, data engineering, and analytics solutions with Red Hat teams.",
+    requirements: [
+      "Qualification: B.E / B.Tech",
+      "Eligible Batch: 2026 (Fresher)",
+      "CTC: ₹6 – ₹8 LPA",
+      "Location: Pune, India",
+      "Strong Python, SQL, statistics, and data science fundamentals",
+    ],
+    applyUrl:
+      "https://redhat.wd5.myworkdayjobs.com/jobs/job/Pune---Tower-6/Apprentice---Associate-Data-Scientist--AI---Data-_R-061138",
+    postedAt: "2026-12-27",
+  },
+  {
+    slug: "ntt-data-associate-consultant-thane",
+    title: "Associate Consultant",
+    company: "NTT DATA",
+    location: "Thane, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    salary: "₹3 – ₹5 LPA (Expected)",
+    description:
+      "NTT DATA Off Campus 2026 is hiring freshers with B.E / B.Tech degrees for the Associate Consultant role in Thane, India. Support enterprise technology consulting, implementation, and client delivery workflows.",
+    requirements: [
+      "Qualification: B.E / B.Tech",
+      "Experience: Freshers",
+      "CTC: ₹3 – ₹5 LPA (Expected)",
+      "Location: Thane, India",
+      "Strong analytical, problem-solving, and enterprise IT fundamentals",
+    ],
+    applyUrl:
+      "https://careers.nttdata-solutions.com/job/Associate-Consultant/14735-en_GB",
+    postedAt: "2026-12-27",
+  },
+  {
+    slug: "ntt-data-associate-engineer-ai-services-india",
+    title: "Associate Engineer - AI Services",
+    company: "NTT DATA",
+    location: "India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    description:
+      "NTT DATA is hiring an Associate Engineer - AI Services. Review the official NTT DATA Careers portal for complete location, technical requirements, and application details.",
+    requirements: [
+      "Strong fundamentals in AI/ML services, software engineering, and cloud workflows",
+      "Review the official NTT DATA Careers posting for full eligibility and location details",
+    ],
+    applyUrl:
+      "https://careers.nttdata.com/global/en/job/NTT1GLOBALR151207EXTERNALENGLOBAL/Associate-Engineer-AI-services",
+    postedAt: "2026-12-27",
+  },
+  {
     slug: "cisco-software-engineer-bangalore",
     title: "Software Engineer",
     company: "Cisco",

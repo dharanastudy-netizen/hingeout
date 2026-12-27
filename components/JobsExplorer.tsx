@@ -419,7 +419,11 @@ function JobsExplorerInner({
                   <Fragment key={job.slug}>
                     <JobCard job={job} index={idx} />
                     {!hideAds && idx === 3 ? (
-                      <AdBanner adSlot="2744547286" className="md:col-span-2" />
+                      <AdBanner
+                        adSlot="2744547286"
+                        adFormat="horizontal"
+                        className="md:col-span-2"
+                      />
                     ) : null}
                   </Fragment>
                 ))}
