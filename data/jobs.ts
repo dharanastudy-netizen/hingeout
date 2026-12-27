@@ -42,6 +42,27 @@ export interface Job {
  */
 export const jobs: Job[] = [
   {
+    slug: "hcltech-graduate-engineer-trainee-india",
+    title: "Graduate Engineer Trainee",
+    company: "HCLTech",
+    location: "Lucknow / Nagpur / Vijayawada / Madurai, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    salary: "₹3.75 – ₹10 LPA (Ascend / Momentum / Polaris)",
+    description:
+      "HCLTech Off Campus / Freshers Hiring is open for Graduate Engineer Trainee (GET) across Lucknow, Nagpur, Vijayawada, Madurai, and other HCLTech locations in India. Fresh engineering graduates (B.E, B.Tech, M.E, or M.Tech, any branch) can apply for Ascend (₹3.75 / 4.5 LPA), Momentum (₹6 LPA), and Polaris (₹10 LPA) tracks.",
+    requirements: [
+      "Degree: B.E, B.Tech, M.E, or M.Tech (any branch)",
+      "Who can apply: Fresh engineering graduates (on-campus or off-campus)",
+      "Marks: 70%+ throughout academics (65%+ for Lucknow, Nagpur, Vijayawada, and Madurai locations)",
+      "Official CTC: ₹3.75 / ₹4.5 LPA (Ascend), ₹6 LPA (Momentum), ₹10 LPA (Polaris) — reported avg ₹4–4.4 LPA",
+      "Locations: Lucknow, Nagpur, Vijayawada, Madurai, and other HCLTech India locations",
+    ],
+    applyUrl: "https://freshers.hcltech.com/",
+    postedAt: "2026-12-27",
+  },
+  {
     slug: "paypal-machine-learning-ai-intern-bangalore-chennai",
     title: "Machine Learning, AI Intern",
     company: "PayPal",

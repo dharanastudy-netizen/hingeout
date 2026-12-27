@@ -66,6 +66,12 @@ const CITY_REGION_BY_COUNTRY: Record<string, Record<string, string>> = {
     "new delhi": "Delhi",
     delhi: "Delhi",
     kolkata: "West Bengal",
+    lucknow: "Uttar Pradesh",
+    nagpur: "Maharashtra",
+    vijayawada: "Andhra Pradesh",
+    madurai: "Tamil Nadu",
+    guwahati: "Assam",
+    "navi mumbai": "Maharashtra",
   },
   CA: {
     toronto: "ON",
