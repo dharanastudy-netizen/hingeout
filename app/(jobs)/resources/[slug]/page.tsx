@@ -13,6 +13,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  AiEvalsDemandStats,
+  AiEvalsGraderTable,
+} from "@/components/AiEvalsVisuals";
+import {
   AiInterviewComparisonTable,
   AiInterviewStatsGrid,
 } from "@/components/AiInterviewVisuals";
@@ -144,6 +148,10 @@ function renderArticleBlock(block: ArticleBlock, index: number) {
           return <FdeGrowthAndArchetypes key={index} />;
         case "fde-comp-stack":
           return <FdeCompAndStackGrid key={index} />;
+        case "ai-evals-demand-stats":
+          return <AiEvalsDemandStats key={index} />;
+        case "ai-evals-grader-table":
+          return <AiEvalsGraderTable key={index} />;
       }
     case "cta":
       return (

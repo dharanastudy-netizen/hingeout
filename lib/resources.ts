@@ -20,7 +20,9 @@ export type ArticleBlock =
         | "ai-interview-stats"
         | "ai-interview-comparison"
         | "fde-growth-archetypes"
-        | "fde-comp-stack";
+        | "fde-comp-stack"
+        | "ai-evals-demand-stats"
+        | "ai-evals-grader-table";
     }
   | {
       type: "cta";
@@ -62,6 +64,328 @@ export interface ResourceGuide {
 }
 
 export const RESOURCE_GUIDES: ResourceGuide[] = [
+  {
+    slug: "ai-evaluation-engineer-guide",
+    tag: "AI Careers",
+    category: "AI Careers",
+    iconKey: "interview",
+    title: "AI Evaluation Engineer Guide: Skills, Salaries, and Hiring in 2027",
+    seoTitle: "AI Evaluation Engineer Guide: Skills & Pay (2027)",
+    metaDescription:
+      "Learn what an AI evaluation engineer does, verified US pay bands, core evals tooling, and a 4-week project blueprint to pass hiring loops.",
+    summary:
+      "Understand the AI evaluation engineer role with verified demand and pay data, Anthropic's grader taxonomy, LangChain's 2027 confidence-gap stats, and a 4-week project plan.",
+    readTime: "8 min read",
+    publishDate: "2026-12-27",
+    updatedAt: "2026-12-27",
+    author: "Vaibhav Singh",
+    primaryKeyword: "AI evaluation engineer",
+    tags: [
+      "AI Evaluation Engineer",
+      "AI Evals",
+      "AI Careers",
+      "LLM Engineering",
+    ],
+    checklist: [
+      "Start with 20 to 50 failure-driven tasks rather than waiting for giant academic benchmarks.",
+      "Inspect raw execution traces first, then combine deterministic code checks with calibrated model judges.",
+      "Wire evals into GitHub Actions and report both pass@1 and pass^k on repeated multi-step tool runs.",
+    ],
+    sections: [
+      {
+        heading: "Why AI evaluation engineering is surging right now",
+        body: "The AI evaluation engineer has shifted from a niche research assignment into one of the hardest technical hires in US and global software teams.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "The AI evaluation engineer has shifted from a niche research assignment into one of the hardest technical hires in US and global software teams. According to ",
+              {
+                text: "LangChain's State of Agent Engineering",
+                href: "https://www.langchain.com/state-of-agent-engineering",
+                external: true,
+              },
+              " report, 87% of teams now run evaluations (up from 71% the previous year), yet only 12% feel very confident they can detect quality regressions in production, while 36% say they are not confident at all.",
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "That confidence gap explains why hiring demand is rising fast. When models change weekly, prompts interact with external tools, and agents act over multiple turns, manual chat checks stop catching regressions. This guide breaks down verified demand and compensation data, the exact technical stack hiring managers test, and a four-week portfolio blueprint you can build to qualify for evaluation engineering roles.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "What Is an AI Evaluation Engineer?",
+        body: "An AI evaluation engineer builds automated test suites, grading logic, datasets, and production monitoring pipelines for probabilistic AI systems.",
+        blocks: [
+          {
+            type: "snippet",
+            label: "Quick answer",
+            text: "An AI evaluation engineer builds automated test suites, grading logic, datasets, and production monitoring pipelines that measure whether an AI model, prompt, retrieval step, or multi-turn agent meets quality and safety standards before and after release. Unlike traditional QA, the role scores probabilistic outputs using code-based checks, rubric-driven model judges, and trace-level failure analysis.",
+          },
+          {
+            type: "p",
+            runs: [
+              "Industry demand reflects a sharp production bottleneck. A ",
+              {
+                text: "HeroHunt 2026 recruiting report on AI evals engineers",
+                href: "https://www.herohunt.ai/blog/how-to-recruit-ai-evals-engineers-2026",
+                external: true,
+              },
+              " notes that roughly 39.6% of AI-first job postings already list evaluation-related skills as a requirement. At the enterprise level, HeroHunt cites MIT's NANDA initiative finding that 95% of generative AI pilots delivered no measurable profit-and-loss impact, alongside Gartner's projection that over 40% of agentic AI projects will be canceled by the end of 2027 due in part to inadequate risk controls.",
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "Most teams are still catching up on operational discipline. LangChain's survey shows that 56% of organizations involve subject-matter experts in evaluation workflows, yet only 31% use production monitoring data to catch regressions and just 23% turn production traces into online evals. Security and compliance now rank as the top blocker to deploying agents into production for 33% of companies, more than double the 16% reported a year earlier.",
+            ],
+          },
+          { type: "visual", component: "ai-evals-demand-stats" },
+        ],
+      },
+      {
+        heading: "AI Evaluation Engineer Pay, Titles, and Market Demand",
+        body: "Companies split evaluation responsibilities across multiple job titles, and frontier-lab compensation leans heavily on equity.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Job seekers often miss open roles because companies split the exact same responsibility across multiple titles. Instead of searching only for \"AI Evaluation Engineer,\" check job boards for these common variations:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              [
+                "Research Engineer, Model Evaluations: Frontier-lab role focused on benchmarks, capability testing, and safety regressions.",
+              ],
+              [
+                "LLM Evaluation Engineer / Eval Engineer: Product-side role building offline test suites, golden datasets, and CI release gates.",
+              ],
+              [
+                "AI Reliability Engineer / AI Testing Engineer: Systems role combining observability traces, latency budgets, and regression alerts.",
+              ],
+              [
+                "Model Alignment and Safety Engineer: Role centered on red-teaming, policy compliance, and adversarial failure modes.",
+              ],
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "Compensation sits at the top of software engineering bands at frontier labs, though cash versus equity varies widely by employer type. HeroHunt reports that Anthropic posts $500,000 to $850,000 in total compensation (salary plus equity) for its Research Engineer, Model Evaluations role. Across OpenAI, Anthropic, and Meta, equity commonly accounts for 60% to 70% of total compensation above mid-level. Applied vendors and data providers typically pay significantly less than frontier labs at equivalent titles, so candidates should always compare base salary, vesting schedule, and liquidity terms separately.",
+            ],
+          },
+          {
+            type: "cta",
+            heading: "Tracking applied AI and reliability roles?",
+            body: "Browse active engineering openings and explore hiring teams on HingeOut to spot roles requesting evaluation, observability, or reliability skills.",
+            primaryHref: "/jobs",
+            primaryLabel: "Browse Open Roles",
+            secondaryHref: "/companies",
+            secondaryLabel: "Explore Companies",
+          },
+        ],
+      },
+      {
+        heading: "Core Technical Framework: How Production Evals Work",
+        body: "Hiring teams want engineers who combine code-based graders, calibrated model judges, and trace inspection using practical reliability metrics.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Engineering leaders do not expect applicants to invent new academic benchmarks from scratch. Hiring teams want engineers who know how to build practical, low-friction evaluation loops modeled on proven engineering workflows.",
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "In ",
+              {
+                text: "Anthropic Engineering's guide to demystifying evals for AI agents",
+                href: "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+                external: true,
+              },
+              " (published January 9, 2026), the team separates agent evaluation into single-turn checks and multi-turn loops where models call tools, modify environment state, and reason across steps. Rather than waiting to assemble hundreds of test cases, Anthropic recommends starting with 20 to 50 simple tasks drawn directly from real product failures.",
+            ],
+          },
+          { type: "visual", component: "ai-evals-grader-table" },
+          {
+            type: "p",
+            runs: [
+              "Anthropic also highlights two reliability metrics that candidates should be able to explain clearly in interviews: pass@k (probability an agent succeeds at least once across k attempts, useful when a single working patch is enough) and pass^k (probability that all k attempts succeed, which drops quickly as k grows and fits high-stakes enterprise workflows that require consistency every time).",
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "Practitioners pair those metrics with a staged rollout. In ",
+              {
+                text: "Hamel Husain's guide on why AI products need evals",
+                href: "https://hamel.dev/blog/posts/evals/",
+                external: true,
+              },
+              ", the workflow is broken into three practical layers: Level 1 deterministic unit tests, Level 2 trace inspection plus human and automated LLM-as-a-judge evaluations, and Level 3 production A/B testing. For teams calibrating automated judges, ",
+              {
+                text: "Hamel Husain's LLM-as-a-judge guide",
+                href: "https://hamel.dev/blog/posts/llm-judge/",
+                external: true,
+              },
+              " emphasizes recruiting a principal domain expert to write binary pass/fail judgments with short critiques before automating any rubric.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Skills Hiring Managers Test for AI Evaluation Engineer Roles",
+        body: "Interview loops focus on trace analysis, dataset hygiene, judge calibration, CI/CD cost trade-offs, and security assertions.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Because evaluation sits between backend engineering, product analytics, and applied statistics, interview loops typically test five concrete skill areas:",
+            ],
+          },
+          {
+            type: "ol",
+            items: [
+              {
+                title: "Error Analysis and Trace Reading",
+                body: [
+                  "Before writing a single metric, strong candidates inspect raw execution traces to group failures into concrete buckets such as bad retrieval, wrong tool choice, missing context, or malformed output.",
+                ],
+              },
+              {
+                title: "Dataset Design Without Data Leakage",
+                body: [
+                  "Interviewers ask how you sample edge cases, balance categories, version golden datasets, and keep test examples separate from prompt tuning examples.",
+                ],
+              },
+              {
+                title: "LLM-as-a-Judge Calibration",
+                body: [
+                  "Expect questions on binary pass/fail scoring versus vague 1-to-5 scales, measuring agreement against human reviewers, and checking for position or verbosity bias.",
+                ],
+              },
+              {
+                title: "CI/CD Integration and Cost Trade-Offs",
+                body: [
+                  "Production teams want fast deterministic checks running on every pull request, slower model-based suites running nightly or on release branches, and clear budgets for token cost and latency.",
+                ],
+              },
+              {
+                title: "Security and Regression Alerting",
+                body: [
+                  "With 33% of companies citing security and compliance as their top production blocker, candidates stand out when they include prompt-injection tests, permission checks, and tool-scope assertions inside the eval suite.",
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        heading: "A 4-Week Portfolio Blueprint to Break Into AI Evals",
+        body: "A small, reproducible GitHub project with real traces, failure tags, and CI reporting beats vague resume buzzwords.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Most resumes claiming AI evaluation experience only show a generic notebook or a copied tutorial. A small, reproducible GitHub project beats vague buzzwords every time. Pair this roadmap with our broader ",
+              { text: "career resources and interview guides", href: "/resources" },
+              " when updating your resume and project talking points.",
+            ],
+          },
+          { type: "h3", text: "Week 1: Pick a Real Failure-Prone App and Log Traces" },
+          {
+            type: "p",
+            runs: [
+              "Build or fork a focused Python RAG or tool-calling API (for example, a technical docs assistant or issue-triage bot). Instrument every step so you capture user inputs, retrieved chunks, tool arguments, model responses, latency, and token counts in structured JSON logs.",
+            ],
+          },
+          { type: "h3", text: "Week 2: Run Error Analysis and Write 30 Golden Tasks" },
+          {
+            type: "p",
+            runs: [
+              "Create 30 realistic prompts covering normal requests, ambiguous inputs, missing documents, and adversarial edge cases. Manually inspect every trace, tag failure modes in a simple spreadsheet, and turn the top real defects into deterministic Level 1 checks (schema validation, required citations, forbidden tool calls, and empty-input handling).",
+            ],
+          },
+          { type: "h3", text: "Week 3: Add a Calibrated Judge and Report pass@k vs. pass^k" },
+          {
+            type: "p",
+            runs: [
+              "Write a binary pass/fail rubric for one high-value quality dimension, such as groundedness or policy compliance. Score the 30 tasks yourself first, then tune a model-based judge until it agrees strongly with your labels. Run repeated trials on multi-step tool tasks so your README reports both pass@1 and pass^3, explaining why reliability drops across repeated runs.",
+            ],
+          },
+          { type: "h3", text: "Week 4: Wire Evals Into GitHub Actions" },
+          {
+            type: "p",
+            runs: [
+              "Add a lightweight CI workflow that runs your deterministic tests on every pull request and publishes a short summary table showing accuracy, latency, and estimated token cost before versus after a prompt or retrieval change. A concise README documenting the baseline, failure breakdown, and one measurable improvement gives interviewers immediate proof that you can run production evaluations.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Common Mistakes to Avoid in AI Evaluation Interviews",
+        body: "Avoid giant generic leaderboards, uncalibrated rating scales, and skipping trace inspection.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Candidates frequently fail evals interviews by falling into four predictable traps:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              [
+                "Starting with giant academic benchmarks: Interviewers care far more about 30 failure-driven tasks tied to user pain than running a generic leaderboard score that does not match product risk.",
+              ],
+              [
+                "Using uncalibrated 1-to-5 judge scores: Arbitrary rating scales produce noisy averages that nobody trusts during a release decision. Binary pass/fail criteria with clear written definitions make disagreements debuggable.",
+              ],
+              [
+                "Ignoring tool-call state: Checking only the final text reply misses bugs where an agent called the wrong API, mutated the wrong record, or burned extra turns recovering from an error.",
+              ],
+              [
+                "Skipping error inspection: Automating metrics before reading raw traces optimizes the wrong number. Always review actual failures first, then write targeted graders for the patterns you find.",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "What does an AI evaluation engineer do day to day?",
+        answer:
+          "An AI evaluation engineer designs automated test datasets, builds code-based and model-based graders, inspects production traces for failure modes, and wires regression checks into CI/CD pipelines. The goal is to prove whether a prompt, retrieval, or model change actually improves reliability and safety before shipping it to users.",
+      },
+      {
+        question: "How much does an AI evaluation engineer make in the US?",
+        answer:
+          "Compensation varies sharply by employer tier and equity mix. HeroHunt's 2026 recruiting report cites Anthropic's Research Engineer, Model Evaluations band at $500,000 to $850,000 in total compensation (salary plus equity), with equity commonly making up 60% to 70% of packages above mid-level at frontier labs, while smaller vendors and applied teams typically pay lower total bands.",
+      },
+      {
+        question: "Do I need a PhD or model training background for AI evals roles?",
+        answer:
+          "No. While frontier safety research roles sometimes favor research publications, most product-side evaluation engineer positions focus on backend software engineering, Python, structured debugging, dataset hygiene, automated testing, and clear analytical writing rather than training foundation models from scratch.",
+      },
+      {
+        question: "How many test cases should a starter AI eval suite have?",
+        answer:
+          "Anthropic Engineering recommends starting with 20 to 50 simple tasks drawn from real product failures rather than waiting to build hundreds of examples. Early changes usually produce large, visible differences, so a small, high-signal dataset catches major regressions quickly and can expand as the system matures.",
+      },
+      {
+        question: "What is the difference between pass@k and pass^k?",
+        answer:
+          "pass@k measures the probability that an AI system succeeds at least once across k attempts, which fits tasks where one valid solution is enough. pass^k measures the probability that all k attempts succeed, making it the better metric for production workflows that must behave reliably on every single run.",
+      },
+    ],
+  },
   {
     slug: "forward-deployed-engineer-guide",
     tag: "AI Careers",
