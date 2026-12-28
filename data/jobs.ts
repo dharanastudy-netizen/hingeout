@@ -42,6 +42,171 @@ export interface Job {
  */
 export const jobs: Job[] = [
   {
+    slug: "jll-intern-tech-ai-automation-gurugram",
+    title: "Intern – Tech & AI Automation",
+    company: "JLL",
+    location: "Gurugram, India",
+    workMode: "On-site",
+    type: "Internship",
+    level: "Fresher",
+    description:
+      "JLL is hiring freshers with a Bachelor's degree for the Intern – Tech & AI Automation role in Gurugram, India. Work on enterprise technology workflows and AI-driven automation solutions.",
+    requirements: [
+      "Qualification: Bachelor's Degree",
+      "Experience: Freshers",
+      "Location: Gurugram, India",
+      "Strong analytical, Python/automation, and problem-solving fundamentals",
+    ],
+    applyUrl:
+      "https://jll.wd1.myworkdayjobs.com/en-GB/jllcareers/job/Intern---Tech---AI-Automation_REQ557251?+AI+Automation=&locationHierarchy1=c608fc06410f01113a3ca98fcc534ba0&locationCountry=c4f78be1a8f14da0ab49ce1162348a5e",
+    postedAt: "2026-12-28",
+  },
+  {
+    slug: "sap-java-full-stack-developer-bangalore",
+    title: "Java Full Stack Developer",
+    company: "SAP",
+    location: "Bangalore, India",
+    workMode: "Hybrid",
+    type: "Full-time",
+    level: "Mid-level",
+    description:
+      "SAP is hiring an experienced Java Full Stack Developer in Bangalore, India (Hybrid) with a Bachelor's or Master's degree to build scalable enterprise cloud applications.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree",
+      "Experience: Experienced",
+      "Work Mode: Hybrid (Bangalore, India)",
+      "Proficiency in Java, Spring/REST APIs, modern frontend frameworks, and databases",
+    ],
+    applyUrl:
+      "https://careers.sap.com/job/Bangalore-Java-Full-Stack-Developer-560066/1468802633/",
+    postedAt: "2026-12-28",
+  },
+  {
+    slug: "eurofins-hr-trainee-recruitment-hr-operations-bengaluru",
+    title: "HR Trainee – Recruitment & HR Operations",
+    company: "Eurofins",
+    location: "Bengaluru, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    description:
+      "Eurofins is hiring freshers with a Bachelor's or Master's degree for the HR Trainee – Recruitment & HR Operations role in Bengaluru, India.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree",
+      "Experience: Freshers",
+      "Location: Bengaluru, India",
+      "Strong communication, coordination, and HR operations interest",
+    ],
+    applyUrl:
+      "https://jobs.smartrecruiters.com/Eurofins/744000166403569-hr-trainee-recruitment-hr-operations",
+    postedAt: "2026-12-28",
+  },
+  {
+    slug: "qualys-software-automation-qa-engineer-pune",
+    title: "Software Automation QA Engineer",
+    company: "Qualys",
+    location: "Pune, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Mid-level",
+    description:
+      "Qualys is hiring an experienced Software Automation QA Engineer with a Bachelor's degree in Pune, India to design and maintain automated security and cloud test suites.",
+    requirements: [
+      "Qualification: Bachelor's Degree",
+      "Experience: Experienced",
+      "Location: Pune, India",
+      "Strong test automation, scripting, API/UI testing, and CI/CD QA skills",
+    ],
+    applyUrl:
+      "https://qualys.wd5.myworkdayjobs.com/en-US/Careers/job/Software-Automation-QA-Engineer_R0005105-1?locations=f92a9a956d9801a2187d97f1f5cd6ecc",
+    postedAt: "2026-12-28",
+  },
+  {
+    slug: "societe-generale-data-scientist-bangalore",
+    title: "Data Scientist",
+    company: "Societe Generale",
+    location: "Bangalore, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    description:
+      "Societe Generale is hiring a Data Scientist (Freshers / Experienced) with a Bachelor's or Master's degree in Bangalore, India to build data science and predictive analytics models.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree",
+      "Experience: Freshers / Experienced",
+      "Location: Bangalore, India",
+      "Strong Python/SQL, machine learning, statistics, and analytical modeling skills",
+    ],
+    applyUrl:
+      "https://careers.societegenerale.com/en/job-offers/data-scientist-1974-en",
+    postedAt: "2026-12-28",
+  },
+  {
+    slug: "amazon-off-campus-2026-sde-intern-india",
+    title: "SDE Intern",
+    company: "Amazon",
+    location: "Bangalore / Hyderabad / Chennai / Pune / Delhi, India",
+    workMode: "On-site",
+    type: "Internship",
+    level: "Fresher",
+    salary: "₹80,000 – ₹1,10,000 / month (Expected)",
+    description:
+      "Amazon Off Campus 2026 is hiring freshers pursuing B.E / B.Tech / M.E / M.Tech for the Software Development Engineer (SDE) Intern role across Bangalore, Hyderabad, Chennai, Pune, and Delhi.",
+    requirements: [
+      "Qualification: B.E / B.Tech / M.E / M.Tech",
+      "Experience: Freshers (Internship)",
+      "Stipend: ₹80,000 – ₹1,10,000 / month (Expected)",
+      "Locations: Bangalore / Hyderabad / Chennai / Pune / Delhi",
+      "Strong data structures, algorithms, problem-solving, and object-oriented coding skills",
+    ],
+    applyUrl: "https://atoz.amazon/en-us/jobs/job/10627794",
+    postedAt: "2026-12-28",
+  },
+  {
+    slug: "qualys-software-engineer-pune",
+    title: "Software Engineer",
+    company: "Qualys",
+    location: "Pune, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    salary: "₹5 – ₹7 LPA",
+    description:
+      "Qualys Off Campus is hiring candidates with B.E / B.Tech / M.E / M.Tech / MCA degrees (Fresher – 4 Years experience) for the Software Engineer role in Pune, India.",
+    requirements: [
+      "Qualification: B.E / B.Tech / M.E / M.Tech / MCA",
+      "Experience: Fresher – 4 Years",
+      "CTC: ₹5 – ₹7 LPA",
+      "Location: Pune, India",
+      "Strong programming, cloud security, backend/systems, and debugging fundamentals",
+    ],
+    applyUrl:
+      "https://qualys.wd5.myworkdayjobs.com/Careers/job/Pune/Software-Engineer_R0004973",
+    postedAt: "2026-12-28",
+  },
+  {
+    slug: "magna-it-trainee-industrial-solutions-bangalore",
+    title: "IT Trainee – Industrial Solutions",
+    company: "Magna",
+    location: "Bangalore, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    salary: "₹4.5 LPA",
+    description:
+      "Magna Off Campus 2026 is hiring freshers with a Bachelor's or Master's degree for the IT Trainee (JIT Trainee) – Industrial Solutions role in Bangalore, India.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree",
+      "Experience: Fresher",
+      "CTC: ₹4.5 LPA",
+      "Location: Bangalore, India",
+      "Strong IT fundamentals, problem-solving, and industrial/enterprise systems interest",
+    ],
+    applyUrl:
+      "https://wd3.myworkdaysite.com/recruiting/magna/Magna/job/Bangalore-IN/IT-Trainee--Industrial-Solutions_R00240740",
+    postedAt: "2026-12-28",
+  },
+  {
     slug: "valeo-graduate-trainee-catia-support-rd-chennai",
     title: "Graduate Trainee – CATIA Support (R&D)",
     company: "Valeo",
