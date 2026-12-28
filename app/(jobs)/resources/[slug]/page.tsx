@@ -24,6 +24,10 @@ import {
   FdeCompAndStackGrid,
   FdeGrowthAndArchetypes,
 } from "@/components/ForwardDeployedVisuals";
+import {
+  McpAuthAndMcpaPanel,
+  McpSecurityStatsGrid,
+} from "@/components/McpVisuals";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/Button";
 import {
@@ -152,6 +156,10 @@ function renderArticleBlock(block: ArticleBlock, index: number) {
           return <AiEvalsDemandStats key={index} />;
         case "ai-evals-grader-table":
           return <AiEvalsGraderTable key={index} />;
+        case "mcp-security-stats":
+          return <McpSecurityStatsGrid key={index} />;
+        case "mcp-auth-mcpa":
+          return <McpAuthAndMcpaPanel key={index} />;
       }
     case "cta":
       return (

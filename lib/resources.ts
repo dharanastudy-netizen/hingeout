@@ -22,7 +22,9 @@ export type ArticleBlock =
         | "fde-growth-archetypes"
         | "fde-comp-stack"
         | "ai-evals-demand-stats"
-        | "ai-evals-grader-table";
+        | "ai-evals-grader-table"
+        | "mcp-security-stats"
+        | "mcp-auth-mcpa";
     }
   | {
       type: "cta";
@@ -64,6 +66,295 @@ export interface ResourceGuide {
 }
 
 export const RESOURCE_GUIDES: ResourceGuide[] = [
+  {
+    slug: "model-context-protocol-mcp-skills-guide",
+    tag: "AI Careers",
+    category: "AI Careers",
+    iconKey: "strategy",
+    title:
+      "Model Context Protocol (MCP) Career Guide: Production Skills and Security for 2027",
+    seoTitle: "Model Context Protocol Skills & Career Guide (2027)",
+    metaDescription:
+      "Learn the Model Context Protocol skills hiring teams test in 2027, OAuth 2.1 security benchmarks, MCPA exam weights, and a production build plan.",
+    summary:
+      "Master the Model Context Protocol skills employers look for in 2027: OAuth 2.1 and RFC 8707 security, audited MCP risk benchmarks, Linux Foundation MCPA exam weights, and a 4-step build plan.",
+    readTime: "7 min read",
+    publishDate: "2026-12-28",
+    updatedAt: "2026-12-28",
+    author: "Vaibhav Singh",
+    primaryKeyword: "Model Context Protocol",
+    tags: [
+      "Model Context Protocol",
+      "MCP Servers",
+      "AI Engineering",
+      "AI Security",
+    ],
+    checklist: [
+      "Design 3 to 4 strictly typed, read-heavy tools with allow-listed file paths and zero raw shell execution.",
+      "Protect remote HTTP MCP servers with OAuth 2.1, required PKCE, and RFC 8707 resource audience binding.",
+      "Weight prep toward execution lifecycle (26%) and security governance (24%), matching half the MCPA blueprint.",
+    ],
+    sections: [
+      {
+        heading: "Why MCP moved into enterprise hiring requirements",
+        body: "The Model Context Protocol has moved from a developer side project into core enterprise hiring criteria across US and global software teams.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "The Model Context Protocol has moved from a developer side project into core enterprise hiring criteria across US and global software teams. According to the ",
+              {
+                text: "MCP security statistics report compiled by Practical DevSecOps",
+                href: "https://www.practical-devsecops.com/mcp-security-statistics/",
+                external: true,
+              },
+              ", the ecosystem crossed 97 million monthly SDK downloads across Python and TypeScript by late 2025, with first-class client support across ChatGPT, Claude, Cursor, Gemini, Microsoft Copilot, and VS Code.",
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "At the same time, security has not kept pace with adoption. Audits cited in that report show 88% of scanned servers require credentials, yet only 8.5% use OAuth, while 43% of tested servers were vulnerable to command injection. That gap creates immediate hiring demand for backend and AI engineers who can design, harden, and operate Model Context Protocol integrations in production rather than shipping toy local wrappers.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "What Is the Model Context Protocol?",
+        body: "The Model Context Protocol (MCP) is an open standard connecting AI applications to external tools, data sources, and prompt templates through one client-server interface.",
+        blocks: [
+          {
+            type: "snippet",
+            label: "Quick answer",
+            text: "The Model Context Protocol (MCP) is an open standard that lets AI applications connect consistently to external tools, data sources, and reusable prompt templates through a single client-server interface. Instead of writing custom one-off connectors for every model provider, engineering teams build one MCP server and expose structured capabilities to any compatible host.",
+          },
+          {
+            type: "p",
+            runs: [
+              "As documented in the ",
+              {
+                text: "official Model Context Protocol architecture overview",
+                href: "https://modelcontextprotocol.io/docs/learn/architecture",
+                external: true,
+              },
+              " (latest release 2026-07-28), the protocol splits responsibilities into two clean layers: a data layer defining message formats and discovery exchanges, and a transport layer carrying traffic between host, client, and server. Servers expose three core primitives:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              [
+                "Tools: Executable actions an AI model can invoke with typed parameters, such as querying a database, creating a ticket, or triggering a build.",
+              ],
+              [
+                "Resources: Read-only contextual data exposed through URIs, such as documentation files, logs, or schema definitions.",
+              ],
+              [
+                "Prompts: Reusable workflow instructions and templates that help clients steer tasks consistently.",
+              ],
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "Understanding those three primitives is only the baseline. Hiring teams now assume applicants can wire up a quick local demo in an afternoon; interviews focus on remote transport behavior, schema design, access control, and failure recovery.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Why Model Context Protocol Security Drives Hiring Demand",
+        body: "Security audits show widespread credential hygiene flaws, command injection, path traversal, and SSRF across early public MCP servers.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Security audits explain why enterprise employers now treat MCP engineering as a distributed systems and application-security discipline rather than a prompt-writing skill. Findings aggregated by Practical DevSecOps highlight severe weaknesses across early public deployments:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              [
+                "Weak credential hygiene: In an Astrix audit of more than 5,200 MCP servers (October 2025), 88% required credentials, 53% relied on static API keys or personal access tokens, 79% passed secrets via environment variables, and only 8.5% used OAuth.",
+              ],
+              [
+                "Command injection: Offensive-security testing by Equixly (2025 through February 2026) found 43% of tested servers vulnerable to command injection.",
+              ],
+              [
+                "Path traversal: Endor Labs (2025) reported that 82% of 2,614 reviewed implementations used file operations prone to path traversal.",
+              ],
+              [
+                "Server-side request forgery (SSRF): BlueRock Security (2026) found 36.7% of more than 7,000 scanned servers vulnerable to SSRF.",
+              ],
+              [
+                "Public exposure and prompt injection: Trend Micro (July 2025) identified 492 MCP servers exposed to the open internet without authentication or encryption, while HackerOne logged a 540% surge in prompt-injection reports.",
+              ],
+            ],
+          },
+          { type: "visual", component: "mcp-security-stats" },
+          {
+            type: "cta",
+            heading: "Targeting backend or AI integration engineering roles?",
+            body: "Browse verified software engineering openings and compare hiring teams on HingeOut building production agent infrastructure.",
+            primaryHref: "/jobs",
+            primaryLabel: "Browse Open Roles",
+            secondaryHref: "/companies",
+            secondaryLabel: "Explore Companies",
+          },
+        ],
+      },
+      {
+        heading: "Authorization Rules Every MCP Engineer Must Know",
+        body: "Local stdio servers use environment credentials, while remote HTTP MCP servers rely on OAuth 2.1, PKCE, RFC 9728 metadata, and RFC 8707 audience binding.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Most tutorial servers skip authentication completely because they run over local standard input/output (stdio). Enterprise production deployments run over HTTP, where anonymous access is unacceptable. The ",
+              {
+                text: "official Model Context Protocol authorization specification",
+                href: "https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization",
+                external: true,
+              },
+              " defines exact boundaries for local versus remote transports, summarized alongside the Linux Foundation's certification blueprint below.",
+            ],
+          },
+          { type: "visual", component: "mcp-auth-mcpa" },
+          {
+            type: "p",
+            runs: [
+              "In technical interviews, candidates are often asked why passing a generic third-party bearer token directly through an MCP server creates risk. The clean answer is token audience confusion: under the spec, clients must bind requested tokens to the target canonical server URI using RFC 8707, and servers should validate scopes strictly on every tool invocation rather than trusting a single broad API key.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Core Competencies Measured by the Official MCPA Certification",
+        body: "The Linux Foundation MCPA exam puts 50% of its weight on runtime execution (26%) and security governance (24%).",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Standardization has reached formal hiring credentials too. The Linux Foundation offers the ",
+              {
+                text: "Model Context Protocol Associate (MCPA) certification",
+                href: "https://training.linuxfoundation.org/certifications/model-context-protocol-associate-mcpa/",
+                external: true,
+              },
+              ", an online proctored 90-minute multiple-choice exam aligned to the 2026-07-28 specification release. Even if you never sit for the exam, its published domain weights provide an accurate checklist of what employers expect engineers to know: Interactions & Execution (26%), Security & Governance (24%), Use Cases & Ecosystem (20%), MCP Fundamentals (16%), and Architecture & Components (14%).",
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "Notice that half of the entire exam blueprint (50%) concentrates on just two areas: runtime execution and security governance. Candidates preparing resumes or portfolio projects should weight their study time the exact same way.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "A 4-Step Production Blueprint for Your MCP Portfolio Project",
+        body: "Design one small, hardened MCP server that reads like real backend engineering instead of a toy API wrapper.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Instead of building another wrapper around a public weather API, design one small, hardened MCP server that reads like real backend engineering. Pair this build plan with our broader ",
+              { text: "career resources and interview guides", href: "/resources" },
+              " when translating your architecture choices into resume bullets and interview stories.",
+            ],
+          },
+          {
+            type: "ol",
+            items: [
+              {
+                title: "Choose a Read-Heavy Internal Workflow First",
+                body: [
+                  "Pick a bounded domain such as searching technical runbooks, inspecting CI build failures, or querying sanitized ticket metrics. Start with three to four strictly scoped tools rather than twenty overlapping endpoints. Write concise, unambiguous descriptions and strict JSON schemas so the model selects the right tool without guessing parameter types.",
+                ],
+              },
+              {
+                title: "Separate Safe Reads From Destructive Writes",
+                body: [
+                  "Mark read-only operations cleanly, reject unexpected fields, validate file paths against an explicit allow-list directory, and block arbitrary shell strings to prevent command injection. If you include any external HTTP fetch tool, enforce URL allow-lists and block private IP ranges to mitigate SSRF.",
+                ],
+              },
+              {
+                title: "Add OAuth 2.1 Scopes and Structured Audit Logs",
+                body: [
+                  "For remote HTTP deployments, protect endpoints with OAuth 2.1 authorization, enforce PKCE on clients, validate token audience and scopes per tool call, and emit structured JSON logs recording caller identity, tool name, argument summary, latency, and pass/fail status. Never log raw secrets or unredacted user data.",
+                ],
+              },
+              {
+                title: "Write Automated Contract and Abuse Tests",
+                body: [
+                  "Add unit and integration tests covering malformed arguments, missing scopes, path traversal strings (../), oversized payloads, and timeout fallbacks. Publishing a short table of passed security tests and latency budgets in your README signals immediate production readiness to engineering managers.",
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Common Mistakes That Hurt MCP Engineering Candidates",
+        body: "Avoid raw shell execution, vague tool descriptions, static admin tokens, and unstructured errors.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Hiring managers reviewing MCP projects quickly spot four repeated mistakes:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              [
+                "Exposing raw CLI shells or SQL strings: Wrapping eval, shell commands, or unparameterized SQL inside an MCP tool fails basic security screening immediately.",
+              ],
+              [
+                "Writing vague tool descriptions: When two tools overlap or omit edge-case rules, models pick the wrong tool repeatedly and burn extra turns failing silently.",
+              ],
+              [
+                "Hardcoding static admin tokens: Only 8.5% of audited servers used OAuth in Astrix's sample, which means candidates who implement scoped token validation stand out instantly.",
+              ],
+              [
+                "Skipping error payloads: Returning generic stack traces instead of structured, actionable error messages prevents clients and models from recovering cleanly.",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "What is the Model Context Protocol used for?",
+        answer:
+          "The Model Context Protocol is an open standard that connects AI hosts and clients to external tools, data sources, and prompt templates through a uniform interface. It lets engineering teams build an integration once and reuse it safely across compatible AI platforms and developer editors.",
+      },
+      {
+        question:
+          "Is Model Context Protocol worth learning for software engineering jobs in 2027?",
+        answer:
+          "Yes. The ecosystem crossed 97 million monthly SDK downloads across Python and TypeScript by late 2025, major platforms support it natively, and the Linux Foundation now runs the proctored MCPA certification aligned with the 2026-07-28 release.",
+      },
+      {
+        question: "What security risks appear most often in MCP servers?",
+        answer:
+          "Audits summarized by Practical DevSecOps found static credentials instead of OAuth on most servers (only 8.5% used OAuth), command injection vulnerabilities in 43% of tested servers, file-operation path traversal risks in 82% of reviewed implementations, and SSRF risks in 36.7% of more than 7,000 scanned servers.",
+      },
+      {
+        question: "How does the Model Context Protocol handle authentication?",
+        answer:
+          "Local stdio servers retrieve credentials from environment variables, while remote HTTP-based MCP servers are expected to implement OAuth 2.1 with required PKCE, RFC 9728 protected resource metadata, and RFC 8707 resource indicators to bind access tokens to the canonical server URI.",
+      },
+      {
+        question: "What does the Linux Foundation MCPA exam test?",
+        answer:
+          "The 90-minute proctored multiple-choice exam tests five weighted domains: Interactions & Execution (26%), Security & Governance (24%), Use Cases & Ecosystem (20%), MCP Fundamentals (16%), and Architecture & Components (14%).",
+      },
+    ],
+  },
   {
     slug: "ai-evaluation-engineer-guide",
     tag: "AI Careers",
