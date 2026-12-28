@@ -14,6 +14,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdBanner } from "@/components/AdBanner";
@@ -99,7 +100,15 @@ export default async function JobDetailPage({
   if (!rawJob) notFound();
 
   if (query?.tg) {
-    void markTelegramDeliveryClickedInMongo(query.tg, rawJob.slug);
+    const reqHeaders = await headers();
+    const ua = reqHeaders.get("user-agent") ?? "";
+    const isLinkPreviewBot =
+      /bot|crawl|spider|preview|whatsapp|facebookexternalhit|slackbot|discordbot|telegram|headless/i.test(
+        ua,
+      );
+    if (!isLinkPreviewBot) {
+      void markTelegramDeliveryClickedInMongo(query.tg, rawJob.slug);
+    }
   }
 
   const job = sanitizeJobForUser(rawJob, user);
