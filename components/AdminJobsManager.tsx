@@ -61,7 +61,16 @@ export function AdminJobsManager({ initialJobs }: AdminJobsManagerProps) {
   const [form, setForm] = useState<JobFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [broadcastingId, setBroadcastingId] = useState<string | null>(null);
+  const [bulkSending, setBulkSending] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const unsentProJobs = jobsList.filter(
+    (job) => Boolean(job.isPremium) && !job.telegramBroadcasted,
+  );
 
   const startEdit = (job: Job) => {
     setEditingId(job.id || job.slug);
@@ -217,6 +226,56 @@ export function AdminJobsManager({ initialJobs }: AdminJobsManagerProps) {
       });
     } finally {
       setBroadcastingId(null);
+    }
+  };
+
+  const handleBulkBroadcastUnsentPro = async () => {
+    if (unsentProJobs.length === 0 || bulkSending) return;
+    setBulkSending(true);
+    setBulkProgress({ done: 0, total: unsentProJobs.length });
+
+    let sentJobsCount = 0;
+    let totalDelivered = 0;
+
+    try {
+      for (let i = 0; i < unsentProJobs.length; i += 1) {
+        const job = unsentProJobs[i];
+        const targetId = job.id || job.slug;
+        try {
+          const res = await fetch("/api/admin/broadcast-telegram", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jobId: targetId }),
+          });
+          const payload = (await res.json()) as {
+            ok?: boolean;
+            sentCount?: number;
+          };
+          if (res.ok && payload.ok) {
+            sentJobsCount += 1;
+            totalDelivered += payload.sentCount ?? 0;
+            setJobsList((prev) =>
+              prev.map((item) =>
+                (item.id || item.slug) === targetId
+                  ? { ...item, telegramBroadcasted: true }
+                  : item,
+              ),
+            );
+          }
+        } catch {
+          // Continue remaining jobs even if one request fails
+        }
+        setBulkProgress({ done: i + 1, total: unsentProJobs.length });
+      }
+
+      showToast({
+        title: `Sent ${sentJobsCount} of ${unsentProJobs.length} Pro alerts`,
+        description: `Delivered ${totalDelivered} total Telegram DMs to active Pro subscribers.`,
+        tone: sentJobsCount > 0 ? "success" : "error",
+      });
+    } finally {
+      setBulkSending(false);
+      setBulkProgress(null);
     }
   };
 
@@ -428,6 +487,22 @@ export function AdminJobsManager({ initialJobs }: AdminJobsManagerProps) {
           <h2 className="text-lg font-semibold text-[#0F172A]">
             Recent Jobs ({jobsList.length})
           </h2>
+
+          {unsentProJobs.length > 0 ? (
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={bulkSending}
+              onClick={handleBulkBroadcastUnsentPro}
+            >
+              <Send aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>
+                {bulkSending && bulkProgress
+                  ? `Sending ${bulkProgress.done}/${bulkProgress.total}...`
+                  : `Send All Unsent Pro Alerts (${unsentProJobs.length})`}
+              </span>
+            </Button>
+          ) : null}
         </div>
 
         <div className="table-wrapper mt-4 rounded-xl border border-[#E2E8F0]">
