@@ -24,7 +24,9 @@ export type ArticleBlock =
         | "ai-evals-demand-stats"
         | "ai-evals-grader-table"
         | "mcp-security-stats"
-        | "mcp-auth-mcpa";
+        | "mcp-auth-mcpa"
+        | "context-prompt-comparison"
+        | "context-strategies-grid";
     }
   | {
       type: "cta";
@@ -66,6 +68,299 @@ export interface ResourceGuide {
 }
 
 export const RESOURCE_GUIDES: ResourceGuide[] = [
+  {
+    slug: "context-engineering-guide",
+    tag: "AI Careers",
+    category: "AI Careers",
+    iconKey: "strategy",
+    title:
+      "Context Engineering Guide for AI Engineers: Patterns, Context Rot, and Hiring in 2027",
+    seoTitle: "Context Engineering Guide for AI Engineers (2027)",
+    metaDescription:
+      "Learn context engineering patterns from Anthropic, LangChain, and Chroma. Fix context rot, design agent memory, and pass 2027 AI engineering loops.",
+    summary:
+      "Understand context engineering with patterns from Anthropic, LangChain, and Thoughtworks, Chroma's 18-LLM context rot findings, and a practical interview checklist.",
+    readTime: "7 min read",
+    publishDate: "2026-12-29",
+    updatedAt: "2026-12-29",
+    author: "Vaibhav Singh",
+    primaryKeyword: "context engineering",
+    tags: [
+      "Context Engineering",
+      "AI Engineering",
+      "AI Agents",
+      "LLM Systems",
+    ],
+    checklist: [
+      "Apply all four context operations: write externally, select just-in-time, compact noisy logs, and isolate sub-agents.",
+      "Do not equate larger token windows with higher accuracy; trim distractors and irrelevant tool payloads.",
+      "Track before-and-after token budgets and automated regression checks whenever system rules or summaries change.",
+    ],
+    sections: [
+      {
+        heading: "Why context engineering replaced prompt-only thinking",
+        body: "Context engineering has overtaken standalone prompt writing as the core systems skill tested in US and global AI engineering interviews.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Context engineering has overtaken standalone prompt writing as the core systems skill tested in US and global AI engineering interviews. In his June 2025 essay, ",
+              {
+                text: "Philipp Schmid argued that the new skill in AI is context engineering",
+                href: "https://www.philschmid.de/context-engineering",
+                external: true,
+              },
+              ", noting that most agent failures are no longer model failures but context failures.",
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "That diagnosis matches production evidence. Even when models advertise huge context windows, stuffing raw files, chat logs, and noisy tool outputs into every call degrades accuracy, raises latency, and inflates token bills. This guide explains the four production strategies used by leading agent teams, summarizes Chroma's empirical findings across 18 LLMs, compares context engineering against prompt engineering, and gives you a concrete interview checklist.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "What Is Context Engineering?",
+        body: "Context engineering curates, structures, compresses, and isolates every token an AI model sees at inference time.",
+        blocks: [
+          {
+            type: "snippet",
+            label: "Quick answer",
+            text: "Context engineering is the practice of selecting, structuring, compressing, and isolating every token an AI model sees at inference time, including system instructions, user inputs, conversation history, long-term memory, retrieved documents, and tool definitions. The goal is to supply the smallest possible set of high-signal tokens that reliably produces the desired behavior.",
+          },
+          {
+            type: "p",
+            runs: [
+              "In ",
+              {
+                text: "Anthropic Engineering's guide to effective context engineering for AI agents",
+                href: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+                external: true,
+              },
+              " (published September 29, 2025), the team describes context engineering as the natural progression of prompt engineering. Finding better phrasing inside one static instruction still matters, but multi-turn agents also accumulate tool responses, environment state, and intermediate decisions over dozens of steps. At that point, managing what enters and leaves the working window decides whether an agent succeeds or spirals off track.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Why Context Rot Breaks Naive Prompting",
+        body: "Chroma evaluated 18 LLMs and found reliability degrades as input length grows, especially with distractors.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Many engineers still assume that doubling a model's context window eliminates retrieval and memory design. Empirical testing says otherwise. In ",
+              {
+                text: "Chroma's July 14, 2025 technical report on context rot",
+                href: "https://research.trychroma.com/context-rot",
+                external: true,
+              },
+              ", researchers Kelly Hong, Anton Troynikov, and Jeff Huber evaluated 18 LLMs, including GPT-4.1, Claude 4, Gemini 2.5, and Qwen3 models. Three findings matter directly for production engineers:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              [
+                "Non-uniform attention across length: Performance degrades as input length grows, meaning models do not treat the 10,000th token as reliably as the 100th token.",
+              ],
+              [
+                "Similarity sensitivity: Lower similarity between the target fact and the user's question accelerates performance degradation as documents get longer.",
+              ],
+              [
+                "Distractor interference: Related but irrelevant passages hurt accuracy non-uniformly, and the effect intensifies as total context grows.",
+              ],
+            ],
+          },
+          {
+            type: "p",
+            runs: [
+              "For job candidates, citing this evidence instantly separates systems thinking from guesswork. Adding more raw logs or pasting an entire repository into a prompt introduces distractors that hurt the exact task you are trying to solve.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Context Engineering vs. Prompt Engineering",
+        body: "Prompt engineering optimizes wording inside a single prompt; context engineering designs the dynamic multi-turn runtime pipeline.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Hiring managers frequently ask candidates to draw a crisp line between the two disciplines. The table below highlights the operational differences that matter in live interviews.",
+            ],
+          },
+          { type: "visual", component: "context-prompt-comparison" },
+          {
+            type: "cta",
+            heading: "Targeting applied AI, backend, or platform roles?",
+            body: "Browse verified software engineering openings and explore hiring teams on HingeOut building production agent systems.",
+            primaryHref: "/jobs",
+            primaryLabel: "Browse Open Roles",
+            secondaryHref: "/companies",
+            secondaryLabel: "Explore Companies",
+          },
+        ],
+      },
+      {
+        heading: "The Four Core Context Engineering Strategies",
+        body: "LangChain groups production context engineering into write, select, compress, and isolate operations.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "In ",
+              {
+                text: "LangChain's July 2, 2025 overview of context engineering for agents",
+                href: "https://blog.langchain.com/context-engineering-for-agents/",
+                external: true,
+              },
+              ", the team grouped real-world engineering techniques into four repeatable operations. Combined with Anthropic's September 2025 patterns, these four levers cover nearly every production architecture you will encounter in interviews:",
+            ],
+          },
+          { type: "visual", component: "context-strategies-grid" },
+        ],
+      },
+      {
+        heading: "Context Engineering for Coding Agents and Daily Workflows",
+        body: "Reusable rules, scoped skills, task resets, and handoff notes improve daily coding-agent reliability.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Context engineering is not just for teams building custom SaaS agents. In her February 5, 2026 article on ",
+              {
+                text: "context engineering for coding agents",
+                href: "https://martinfowler.com/articles/exploring-gen-ai/context-engineering-coding-agents.html",
+                external: true,
+              },
+              ", Thoughtworks Distinguished Engineer Birgitta Böckeler framed context engineering around curating what coding assistants see using reusable configuration layers such as rules, skills, specifications, and structured workflows.",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              [
+                "Keep persistent rules short and specific: Document repository conventions, build commands, and strict boundaries concisely so the model follows them without drowning out task instructions.",
+              ],
+              [
+                "Load specialized workflows only when needed: Separate domain-specific runbooks (for example, migrations, security checks, or test patterns) instead of injecting every guide into every session.",
+              ],
+              [
+                "Reset context between unrelated tasks: Starting a clean session per ticket prevents stale assumptions from previous debugging threads from leaking into new code changes.",
+              ],
+              [
+                "Summarize before handing off: Ask the agent to write a short factual handoff note listing changed files, open questions, and failing checks before moving into a new window.",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        heading: "How to Showcase Context Engineering in Interviews and Resumes",
+        body: "Quantify token savings, explain a distractor failure you fixed, defend architecture trade-offs, and test context edits.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Most applicants write generic bullets like \"integrated an LLM API\" that fail to signal systems maturity. Pair this checklist with our broader ",
+              { text: "career resources and interview guides", href: "/resources" },
+              " when preparing your resume bullets and project deep dives.",
+            ],
+          },
+          {
+            type: "ol",
+            items: [
+              {
+                title: "Document a Measurable Before-and-After Token Budget",
+                body: [
+                  "Show how trimming redundant tool payloads, splitting long guides into targeted retrieval steps, or compacting turn history reduced prompt tokens per task while holding accuracy steady or improving pass rates. Concrete metrics prove engineering judgment faster than tool lists.",
+                ],
+              },
+              {
+                title: "Explain One Distractor Failure You Fixed",
+                body: [
+                  "Walk interviewers through a real bug where irrelevant retrieved chunks, conflicting rules, or stale conversation turns pushed a model toward the wrong tool call. Describe what you inspected in the raw trace and how narrowing context resolved the failure.",
+                ],
+              },
+              {
+                title: "Defend Sub-Agent vs. Single-Loop Trade-Offs",
+                body: [
+                  "Do not introduce five agents automatically. Explain when a single loop with clean compaction beats multi-agent coordination (lower latency, simpler debugging, shared state) and when isolating context inside a focused sub-agent pays off (noisy search tasks, strict tool permissions, or parallel independent checks).",
+                ],
+              },
+              {
+                title: "Pair Context Changes With Automated Checks",
+                body: [
+                  "Treat system instructions, retrieval filters, and compaction prompts like production code. Version them in Git, test them against a small set of real edge-case tasks, and track whether edits accidentally drop critical facts from the summary.",
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Common Mistakes That Fail Context Engineering Interviews",
+        body: "Avoid assuming bigger windows solve recall, stuffing raw JSON responses, over-compressing constraints, and storing stale memory.",
+        blocks: [
+          {
+            type: "p",
+            runs: [
+              "Candidates often trip over four predictable habits when discussing context systems:",
+            ],
+          },
+          {
+            type: "ul",
+            items: [
+              [
+                "Equating larger context windows with better accuracy: Chroma's 18-model study demonstrates that reliability still declines as input tokens grow, especially when distractors are present.",
+              ],
+              [
+                "Blindly stuffing full tool responses into history: Passing raw multi-megabyte JSON payloads back into an agent loop wastes budget and buries the two fields the model actually needs.",
+              ],
+              [
+                "Over-compressing critical constraints: Aggressive summarization can silently erase user permissions, file paths, or failing assertions unless structured facts are persisted separately.",
+              ],
+              [
+                "Ignoring stale memory: Saving outdated preferences or superseded design decisions in long-term memory actively poisons future runs unless entries expire or get validated.",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "What is context engineering in AI?",
+        answer:
+          "Context engineering is the practice of curating, structuring, compressing, and isolating every token supplied to a language model at inference time, including instructions, memory, retrieved documents, and tool outputs. Rather than tweaking wording in one static prompt, it designs the runtime pipeline that keeps working memory focused and high-signal.",
+      },
+      {
+        question:
+          "How is context engineering different from prompt engineering?",
+        answer:
+          "Prompt engineering focuses on how an instruction is worded, formatted, and framed inside a single prompt or system message. Context engineering spans the full multi-turn runtime, deciding what data enters the model window, how history is compacted, what lives in external memory, and how work is isolated across sub-agents.",
+      },
+      {
+        question: "What is context rot?",
+        answer:
+          "Context rot describes the measurable drop in LLM reliability as input length increases, even inside advertised long-context windows. Chroma's July 2025 evaluation of 18 models found that lower needle-question similarity and distractor passages accelerate degradation as total input grows.",
+      },
+      {
+        question: "What are the four main context engineering strategies?",
+        answer:
+          "LangChain's context engineering framework defines four core strategies: write context (save state externally in scratchpads or memory), select context (retrieve only relevant data just in time), compress context (summarize or prune bulky history and tool logs), and isolate context (delegate focused work to sub-agents with clean windows).",
+      },
+      {
+        question:
+          "Why do hiring managers care about context engineering in 2027?",
+        answer:
+          "As software teams ship multi-turn agents and coding workflows, most production errors stem from missing, stale, or noisy context rather than model limits alone. Engineers who can cut token bloat, prevent distractor failures, and test compaction logic deliver lower latency, predictable costs, and higher reliability.",
+      },
+    ],
+  },
   {
     slug: "model-context-protocol-mcp-skills-guide",
     tag: "AI Careers",

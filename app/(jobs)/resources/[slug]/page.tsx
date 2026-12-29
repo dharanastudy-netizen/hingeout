@@ -21,6 +21,10 @@ import {
   AiInterviewStatsGrid,
 } from "@/components/AiInterviewVisuals";
 import {
+  ContextPromptComparisonTable,
+  ContextStrategiesGrid,
+} from "@/components/ContextEngineeringVisuals";
+import {
   FdeCompAndStackGrid,
   FdeGrowthAndArchetypes,
 } from "@/components/ForwardDeployedVisuals";
@@ -160,6 +164,10 @@ function renderArticleBlock(block: ArticleBlock, index: number) {
           return <McpSecurityStatsGrid key={index} />;
         case "mcp-auth-mcpa":
           return <McpAuthAndMcpaPanel key={index} />;
+        case "context-prompt-comparison":
+          return <ContextPromptComparisonTable key={index} />;
+        case "context-strategies-grid":
+          return <ContextStrategiesGrid key={index} />;
       }
     case "cta":
       return (
