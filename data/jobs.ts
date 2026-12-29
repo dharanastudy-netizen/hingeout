@@ -42,6 +42,85 @@ export interface Job {
  */
 export const jobs: Job[] = [
   {
+    slug: "genpact-interns-remote",
+    title: "Interns",
+    company: "Genpact",
+    location: "Remote, India",
+    workMode: "Remote",
+    type: "Internship",
+    level: "Fresher",
+    description:
+      "Genpact is hiring freshers with a Bachelor's or Master's degree for Remote Intern openings across business operations, analytics, and technology teams.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree",
+      "Experience: Freshers",
+      "Work Mode: Remote",
+      "Strong communication, analytical, and problem-solving skills",
+    ],
+    applyUrl:
+      "https://genpact.wd108.myworkdayjobs.com/en-US/External_Careers/job/Interns_JR10042651-2?locations=faddece16d451000bf3a693d530e0000",
+    postedAt: "2026-12-29",
+  },
+  {
+    slug: "deloitte-services-support-associate-hyderabad",
+    title: "Services Support Associate",
+    company: "Deloitte",
+    location: "Hyderabad, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Fresher",
+    description:
+      "Deloitte is hiring a Services Support Associate (Freshers / Experienced, Bachelor's degree) in Hyderabad, India to support internal business and client delivery operations.",
+    requirements: [
+      "Qualification: Bachelor's Degree",
+      "Experience: Freshers / Experienced",
+      "Location: Hyderabad, India",
+      "Strong coordination, written/verbal communication, and MS Office skills",
+    ],
+    applyUrl: "https://usijobs.deloitte.com/en_US/careersUSI/JobDetail?jobId=378259",
+    postedAt: "2026-12-29",
+  },
+  {
+    slug: "meesho-software-development-engineer-devops-bangalore",
+    title: "Software Development Engineer – DevOps",
+    company: "Meesho",
+    location: "Bangalore, India",
+    workMode: "On-site",
+    type: "Full-time",
+    level: "Mid-level",
+    description:
+      "Meesho is hiring an experienced Software Development Engineer – DevOps with a Bachelor's or Master's degree in Bangalore, India to scale cloud infrastructure, CI/CD, and platform reliability.",
+    requirements: [
+      "Qualification: Bachelor's / Master's Degree",
+      "Experience: Experienced",
+      "Location: Bangalore, India",
+      "Strong Kubernetes, AWS/GCP, Terraform, CI/CD, and Linux/observability skills",
+    ],
+    applyUrl:
+      "https://www.meesho.io/jobs/software-development-engineer-iii-devops?id=60e0d986-abe8-42ee-b172-0d9aecb307b7",
+    postedAt: "2026-12-29",
+  },
+  {
+    slug: "sp-global-apprentice-hyderabad",
+    title: "Apprentice",
+    company: "S&P Global",
+    location: "Hyderabad, India",
+    workMode: "On-site",
+    type: "Internship",
+    level: "Fresher",
+    description:
+      "S&P Global is hiring freshers with BBA, B.Com, MBA, M.Com, or PGDM qualifications for the Apprentice role in Hyderabad, India.",
+    requirements: [
+      "Qualification: BBA / B.Com / MBA / M.Com / PGDM",
+      "Experience: Freshers",
+      "Location: Hyderabad, India",
+      "Strong financial/commerce fundamentals, Excel, and attention to detail",
+    ],
+    applyUrl:
+      "https://spgi.wd5.myworkdayjobs.com/en-US/SPGI_Careers/job/Aprentice_333912-1",
+    postedAt: "2026-12-29",
+  },
+  {
     slug: "dhl-specialist-process-automation-chennai",
     title: "Specialist – Process Automation",
     company: "DHL",
