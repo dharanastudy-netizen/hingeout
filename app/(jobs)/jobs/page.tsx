@@ -8,7 +8,11 @@ import { JobCardSkeleton } from "@/components/ui/Skeleton";
 import { isJobExpired } from "@/data/jobs";
 import { getAuthenticatedUser } from "@/lib/admin-auth";
 import { getAllJobsFromStore } from "@/lib/jobs-store";
-import { isUserPro, sanitizeJobForUser } from "@/lib/pro";
+import {
+  filterVisibleJobsForUser,
+  isUserPro,
+  sanitizeJobForUser,
+} from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +68,8 @@ export default async function JobsPage() {
     getAllJobsFromStore(),
     getAuthenticatedUser(),
   ]);
-  const allJobs = rawJobs.map((job) => sanitizeJobForUser(job, user));
+  const visibleJobs = filterVisibleJobsForUser(rawJobs, user);
+  const allJobs = visibleJobs.map((job) => sanitizeJobForUser(job, user));
   const userIsPro = isUserPro(user);
   const activeCount = allJobs.filter((job) => !isJobExpired(job)).length;
 

@@ -15,6 +15,7 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const allJobs = await getAllJobsFromStore();
+  const publicJobs = allJobs.filter((job) => !job.isPremium);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -138,7 +139,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const companyRoutes: MetadataRoute.Sitemap = getAllCompaniesSummary(
-    allJobs,
+    publicJobs,
     isJobExpired,
   )
     .filter((company) => company.activeJobs.length > 0)
@@ -165,7 +166,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  const jobRoutes: MetadataRoute.Sitemap = allJobs
+  const jobRoutes: MetadataRoute.Sitemap = publicJobs
     .filter((job) => !isJobExpired(job))
     .map((job) => ({
       url: getCanonicalUrl(`/jobs/${job.slug}`),

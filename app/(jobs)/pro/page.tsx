@@ -3,7 +3,11 @@ import { ProLandingClient } from "@/components/ProLandingClient";
 import { formatJobDate } from "@/data/jobs";
 import { getAuthenticatedUser } from "@/lib/admin-auth";
 import { getAllJobsFromStore } from "@/lib/jobs-store";
-import { isProPlanId, isUserPro } from "@/lib/pro";
+import {
+  filterVisibleJobsForUser,
+  isProPlanId,
+  isUserPro,
+} from "@/lib/pro";
 import { getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +42,9 @@ export default async function ProPage({
       ? formatJobDate(user.proExpiresAt.slice(0, 10))
       : null;
 
-  const proofJobs = allJobs.slice(0, 6).map((job) => ({
+  const proofJobs = filterVisibleJobsForUser(allJobs, user)
+    .slice(0, 6)
+    .map((job) => ({
     id: job.id || job.slug,
     slug: job.slug,
     company: job.company,

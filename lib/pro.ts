@@ -49,6 +49,7 @@ export function isProPlanId(value: unknown): value is ProPlanId {
 export interface ProCapableUser {
   isPro?: boolean;
   proExpiresAt?: string | Date | null;
+  email?: string | null;
 }
 
 /**
@@ -61,6 +62,32 @@ export function isUserPro(user: ProCapableUser | null | undefined): boolean {
   const expiresMs = new Date(user.proExpiresAt).getTime();
   if (Number.isNaN(expiresMs)) return false;
   return expiresMs > Date.now();
+}
+
+/**
+ * Returns true if the user can view Pro-exclusive job listings (active Pro
+ * member or configured ADMIN_EMAIL on the server).
+ */
+export function canViewProJobs(user: ProCapableUser | null | undefined): boolean {
+  if (!user) return false;
+  if (isUserPro(user)) return true;
+  const adminEmail =
+    typeof process !== "undefined"
+      ? process.env.ADMIN_EMAIL?.trim().toLowerCase()
+      : undefined;
+  return Boolean(adminEmail && user.email?.trim().toLowerCase() === adminEmail);
+}
+
+/**
+ * Removes Pro-exclusive listings (`isPremium: true`) unless the user has Pro
+ * or admin access.
+ */
+export function filterVisibleJobsForUser<T extends { isPremium?: boolean }>(
+  jobs: T[],
+  user: ProCapableUser | null | undefined,
+): T[] {
+  if (canViewProJobs(user)) return jobs;
+  return jobs.filter((job) => !job.isPremium);
 }
 
 export function buildUpiPaymentUri(planId: ProPlanId): string {

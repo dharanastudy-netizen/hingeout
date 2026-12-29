@@ -19,13 +19,16 @@ export default async function JobOpenGraphImage({
   const { slug } = await params;
   const job = await getJobByIdOrSlugFromStore(slug);
 
-  const title = job?.title ?? "Open Role";
-  const company = job?.company ?? SITE_CONFIG.name;
-  const location = job?.location ?? "Remote";
-  const workMode = job?.workMode ?? "Remote";
-  const type = job?.type ?? "Full-time";
-  const salary = job?.salary;
-  const expired = job ? isJobExpired(job) : false;
+  const isPrivatePro = Boolean(job?.isPremium);
+  const title = isPrivatePro
+    ? "HingeOut Pro Exclusive Role"
+    : (job?.title ?? "Open Role");
+  const company = isPrivatePro ? "Pro Members Only" : (job?.company ?? SITE_CONFIG.name);
+  const location = isPrivatePro ? "Active Pro Pass Required" : (job?.location ?? "Remote");
+  const workMode = isPrivatePro ? "Instant Alerts" : (job?.workMode ?? "Remote");
+  const type = isPrivatePro ? "Pro" : (job?.type ?? "Full-time");
+  const salary = isPrivatePro ? undefined : job?.salary;
+  const expired = !isPrivatePro && job ? isJobExpired(job) : false;
 
   return new ImageResponse(
     (

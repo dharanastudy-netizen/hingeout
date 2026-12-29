@@ -15,7 +15,11 @@ import {
   getJobCategory,
 } from "@/lib/jobs-meta";
 import { getAllJobsFromStore } from "@/lib/jobs-store";
-import { isUserPro, sanitizeJobForUser } from "@/lib/pro";
+import {
+  filterVisibleJobsForUser,
+  isUserPro,
+  sanitizeJobForUser,
+} from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +63,7 @@ export default async function CategoryPage({
     getAuthenticatedUser(),
   ]);
 
-  const matchingJobs = rawJobs
+  const matchingJobs = filterVisibleJobsForUser(rawJobs, user)
     .filter((job) => getJobCategory(job) === category.name)
     .map((job) => sanitizeJobForUser(job, user));
   const activeCount = matchingJobs.filter((job) => !isJobExpired(job)).length;

@@ -9,6 +9,7 @@ import {
   Clock,
   Crown,
   IndianRupee,
+  Lock,
   Mail,
   MapPin,
   ShieldCheck,
@@ -43,7 +44,12 @@ import {
   getJobByIdOrSlugFromStore,
 } from "@/lib/jobs-store";
 import { markTelegramDeliveryClickedInMongo } from "@/lib/mongodb";
-import { isUserPro, sanitizeJobForUser } from "@/lib/pro";
+import {
+  canViewProJobs,
+  filterVisibleJobsForUser,
+  isUserPro,
+  sanitizeJobForUser,
+} from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -55,11 +61,24 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ tg?: string }>;
 }): Promise<Metadata> {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
+  const [{ slug }, query, user] = await Promise.all([
+    params,
+    searchParams,
+    getAuthenticatedUser(),
+  ]);
   const job = await getJobByIdOrSlugFromStore(slug);
   if (!job) {
     return {
       title: "Opportunity not found",
+    };
+  }
+
+  if (job.isPremium && !canViewProJobs(user)) {
+    return {
+      title: "HingeOut Pro Exclusive Opportunity",
+      description:
+        "This opportunity is available exclusively to active HingeOut Pro members.",
+      robots: { index: false, follow: false },
     };
   }
 
@@ -111,6 +130,58 @@ export default async function JobDetailPage({
     }
   }
 
+  if (rawJob.isPremium && !canViewProJobs(user)) {
+    return (
+      <div className="bg-[#F8FAFC] py-14 sm:py-20">
+        <div className="mx-auto max-w-xl px-4 sm:px-6">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-8 text-center shadow-xs">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5]">
+              <Lock aria-hidden="true" className="h-6 w-6" />
+            </div>
+            <Badge variant="primary" className="mt-4">
+              <Crown aria-hidden="true" className="h-3.5 w-3.5" />
+              HingeOut Pro Exclusive
+            </Badge>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#0F172A]">
+              Pro Members Only
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+              {user
+                ? "This opportunity is private to active HingeOut Pro members. Upgrade your pass to view full details, direct apply links, and instant Telegram alerts."
+                : "This opportunity is hidden from public view and visible only to active HingeOut Pro members. Sign in with your Pro account or unlock HingeOut Pro."}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {!user ? (
+                <Link
+                  href={`/login?next=${encodeURIComponent(`/jobs/${rawJob.slug}`)}`}
+                  className={buttonStyles({ variant: "primary", size: "md" })}
+                >
+                  Sign in as Pro Member
+                </Link>
+              ) : null}
+              <Link
+                href={user ? "/pro?upgrade=1" : "/pro"}
+                className={buttonStyles({
+                  variant: user ? "primary" : "outline",
+                  size: "md",
+                })}
+              >
+                <Crown aria-hidden="true" className="h-4 w-4" />
+                <span>Unlock HingeOut Pro (₹99)</span>
+              </Link>
+              <Link
+                href="/jobs"
+                className={buttonStyles({ variant: "ghost", size: "md" })}
+              >
+                Browse Free Jobs
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const job = sanitizeJobForUser(rawJob, user);
   const userIsPro = isUserPro(user);
   const expired = isJobExpired(job);
@@ -119,7 +190,7 @@ export default async function JobDetailPage({
   const skills = getJobSkills(job, 6);
   const companyMeta = getCompanyMeta(job.company);
 
-  const similarJobs = allJobs
+  const similarJobs = filterVisibleJobsForUser(allJobs, user)
     .filter((candidate) => candidate.slug !== job.slug && !isJobExpired(candidate))
     .sort((a, b) => {
       const aMatch =

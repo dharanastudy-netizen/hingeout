@@ -15,7 +15,11 @@ import {
   getCompanySummaryBySlug,
 } from "@/lib/jobs-meta";
 import { getAllJobsFromStore } from "@/lib/jobs-store";
-import { isUserPro, sanitizeJobForUser } from "@/lib/pro";
+import {
+  filterVisibleJobsForUser,
+  isUserPro,
+  sanitizeJobForUser,
+} from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +30,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const allJobs = await getAllJobsFromStore();
+  const [rawJobs, user] = await Promise.all([
+    getAllJobsFromStore(),
+    getAuthenticatedUser(),
+  ]);
+  const allJobs = filterVisibleJobsForUser(rawJobs, user);
   const summary = getCompanySummaryBySlug(allJobs, slug, isJobExpired);
   if (!summary) {
     return { title: "Company not found" };
@@ -67,7 +75,9 @@ export default async function CompanyRolesPage({
     getAllJobsFromStore(),
     getAuthenticatedUser(),
   ]);
-  const safeJobs = rawJobs.map((job) => sanitizeJobForUser(job, user));
+  const safeJobs = filterVisibleJobsForUser(rawJobs, user).map((job) =>
+    sanitizeJobForUser(job, user),
+  );
   const userIsPro = isUserPro(user);
   const summary = getCompanySummaryBySlug(safeJobs, slug, isJobExpired);
   if (!summary) notFound();

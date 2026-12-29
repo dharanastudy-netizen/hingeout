@@ -5,8 +5,10 @@ import { CompanyCard } from "@/components/CompanyCard";
 import { Badge } from "@/components/ui/Badge";
 import { buttonStyles } from "@/components/ui/Button";
 import { isJobExpired } from "@/data/jobs";
+import { getAuthenticatedUser } from "@/lib/admin-auth";
 import { getAllCompaniesSummary } from "@/lib/jobs-meta";
 import { getAllJobsFromStore } from "@/lib/jobs-store";
+import { filterVisibleJobsForUser } from "@/lib/pro";
 import { SITE_CONFIG, getCanonicalUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +30,11 @@ export const metadata: Metadata = {
 };
 
 export default async function CompaniesIndexPage() {
-  const allJobs = await getAllJobsFromStore();
+  const [rawJobs, user] = await Promise.all([
+    getAllJobsFromStore(),
+    getAuthenticatedUser(),
+  ]);
+  const allJobs = filterVisibleJobsForUser(rawJobs, user);
   const companies = getAllCompaniesSummary(allJobs, isJobExpired).filter(
     (company) => company.activeJobs.length > 0,
   );

@@ -5,7 +5,7 @@ import { isAdminEmail } from "@/lib/admin-auth";
 import { getCurrentUserSession, toPublicUserProfile } from "@/lib/auth";
 import { getAllJobsFromStore } from "@/lib/jobs-store";
 import { findUserByIdFromMongo, listPaymentsForUser } from "@/lib/mongodb";
-import { sanitizeJobForUser } from "@/lib/pro";
+import { filterVisibleJobsForUser, sanitizeJobForUser } from "@/lib/pro";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +38,8 @@ export default async function AccountPage() {
     ),
   ]);
 
-  const availableJobs = rawJobs.map((job) =>
-    sanitizeJobForUser(job, lookup.user),
+  const availableJobs = filterVisibleJobsForUser(rawJobs, lookup.user).map(
+    (job) => sanitizeJobForUser(job, lookup.user),
   );
 
   return (
